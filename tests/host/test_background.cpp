@@ -88,7 +88,7 @@ int main()
   menu::Choice start;
   m.open(start);
   expect(m.page() == Page::Main && m.choice().background == Kind::Black, "the menu opens on the main page with the black background");
-  for(int i = 0; i < 6; ++i) m.press(Key::Up);
+  for(int i = 0; i < 7; ++i) m.press(Key::Up);
   expect(m.cursor() == Item::Graphics, "the Graphics row is above Sound options, Control options, Achievements, Statistics and Quit");
   expect(m.press(Key::Right) == Result::None && m.page() == Page::Main, "Right on the Graphics row does not open it (only Enter does)");
   expect(m.press(Key::Enter) == Result::None && m.page() == Page::Graphics && m.isOpen(), "Enter opens the Graphics options page");
@@ -117,7 +117,9 @@ int main()
   expect(m.previewing() && m.isOpen(), "Enter hides the menu for a look");
   expect(m.press(Key::Left) == Result::None && !m.previewing() && m.choice().background == Kind::Bezel, "any key brings it back and does nothing else");
   m.press(Key::Down);
-  expect(m.cursor() == Item::Back, "sixth row: back");
+  expect(m.cursor() == Item::AutoPause, "sixth row: pause when left");
+  m.press(Key::Down);
+  expect(m.cursor() == Item::Back, "seventh row: back");
   expect(m.press(Key::Enter) == Result::None && m.page() == Page::Main && m.cursor() == Item::Graphics, "Enter on Back returns to the main page, on the Graphics row");
   expect(m.choice().background == Kind::Bezel, "the choice is kept");
   m.press(Key::Enter);
@@ -131,12 +133,12 @@ int main()
 
   // Every row of the page has an explanation that fits, for every background.
   m.open(kept);
-  m.press(Key::Up); m.press(Key::Up); m.press(Key::Enter);
+  m.press(Key::Down); m.press(Key::Down); m.press(Key::Down); m.press(Key::Enter);
   for(int kind = 0; kind < kKinds; ++kind) {
     menu::Choice c;
     c.background = static_cast<Kind>(kind);
     m.open(c);
-    for(int i = 0; i < 6; ++i) m.press(Key::Up);
+    for(int i = 0; i < 7; ++i) m.press(Key::Up);
     m.press(Key::Enter);
     for(std::size_t row = 0; row < menu::Menu::graphicsItems().size(); ++row) {
       const std::vector<std::string> words = m.explanation(60);

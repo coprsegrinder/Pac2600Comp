@@ -11,21 +11,28 @@ namespace {
 constexpr int kTextColumns = 64;  // width of the explanation, in characters
 }
 
+// The menu text in capitals, as the other four ports show it (the rows are kept in mixed case for the tests and the explanations).
+static std::string upper(std::string text)
+{
+  for(char& c : text) if(c >= 'a' && c <= 'z') c = static_cast<char>(c - 32);
+  return text;
+}
+
 // The title of the page (Stage I20: one place; the Achievements page also says how many are unlocked).
 static std::string pageTitle(const menu::Menu& menu)
 {
   switch(menu.page()) {
-    case menu::Page::Graphics: return "GRAPHICS OPTIONS   (the game is paused)";
-    case menu::Page::GameOptions: return "GAME OPTIONS   (the game is paused)";
-    case menu::Page::Sound: return "SOUND OPTIONS   (the game is paused)";
-    case menu::Page::Controls: return "CONTROL OPTIONS   (the game is paused)";
+    case menu::Page::Graphics: return "GRAPHICS OPTIONS";
+    case menu::Page::GameOptions: return "GAME OPTIONS";
+    case menu::Page::Sound: return "SOUND";
+    case menu::Page::Controls: return "CONTROLS";
     case menu::Page::Achievements: return "ACHIEVEMENTS   (" + std::to_string(menu.choice().progress.count()) + " of " + std::to_string(achievements::kCount) + " unlocked)";
-    case menu::Page::Statistics: return "STATISTICS   (the game is paused)";
-    case menu::Page::ConfirmQuit: return "REALLY QUIT?   (the game is paused)";
-    case menu::Page::ConfirmRestore: return "RESTORE DEFAULTS?   (the game is paused)";
+    case menu::Page::Statistics: return "STATISTICS";
+    case menu::Page::ConfirmQuit: return "QUIT GAME?";
+    case menu::Page::ConfirmRestore: return "RESTORE DEFAULTS?";
     case menu::Page::Main: break;
   }
-  return "MENU   (the game is paused)";
+  return "PAUSED";
 }
 
 // Draws the menu: the whole window dimmed, then a box with the title, the rows, the explanation of the marked row and the keys.
@@ -78,13 +85,13 @@ void drawMenu(SDL_Renderer* renderer, const menu::Menu& menu)
   float y = y0 + lineH;
   SDL_RenderDebugText(renderer, x, y, pageTitle(menu).c_str());
   y += 2 * lineH;
-  for(const std::string& row : rows) { SDL_RenderDebugText(renderer, x, y, row.c_str()); y += lineH; }
+  for(const std::string& row : rows) { SDL_RenderDebugText(renderer, x, y, upper(row).c_str()); y += lineH; }
   y += lineH;
   SDL_SetRenderDrawColor(renderer, 190, 230, 255, 255);
   for(const std::string& line : words) { drawSymbolText(renderer, x, y, line); y += lineH; }
   SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
   y = y0 + boxH - 2 * lineH;
-  SDL_RenderDebugText(renderer, x, y, menu.page() != menu::Page::Main ? "Up/Down choose   Left/Right change   Enter do   Esc back" : "Up/Down choose   Left/Right change   Enter do   Esc close");
+  SDL_RenderDebugText(renderer, x, y, menu.page() != menu::Page::Main ? "UP/DOWN CHOOSE   LEFT/RIGHT CHANGE   ENTER DO   ESC BACK" : "UP/DOWN CHOOSE   LEFT/RIGHT CHANGE   ENTER DO   ESC RESUME");
   SDL_SetRenderScale(renderer, 1.0f, 1.0f);
   SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
 }

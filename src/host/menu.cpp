@@ -56,7 +56,7 @@ const std::vector<Item>& Menu::items()
 
 const std::vector<Item>& Menu::controlItems()
 {
-  static const std::vector<Item> all = {Item::ControlDevice, Item::KeyboardKeys, Item::RumbleMotors, Item::LightBar, Item::SwapPads, Item::AutoPause, Item::Back};
+  static const std::vector<Item> all = {Item::ControlDevice, Item::KeyboardKeys, Item::RumbleMotors, Item::LightBar, Item::SwapPads, Item::Back};
   return all;
 }
 
@@ -117,7 +117,7 @@ const std::vector<Item>& Menu::gameItems()
 
 const std::vector<Item>& Menu::graphicsItems()
 {
-  static const std::vector<Item> all = {Item::Background, Item::TvType, Item::Crt, Item::Hdr, Item::HdrHighlights, Item::Preview, Item::Back};
+  static const std::vector<Item> all = {Item::Background, Item::TvType, Item::Crt, Item::Hdr, Item::HdrHighlights, Item::Preview, Item::AutoPause, Item::Back};
   return all;
 }
 
@@ -283,14 +283,14 @@ std::vector<std::string> Menu::rows() const
         const int filled = choice_.volume / 5;   // 20 steps
         std::string bar(static_cast<std::size_t>(filled), '#');
         bar.append(static_cast<std::size_t>(20 - filled), '-');
-        std::snprintf(text, sizeof text, "Volume:  < [%s] %3d%% >", bar.c_str(), choice_.volume);
+        std::snprintf(text, sizeof text, "Master volume: < [%s] %3d%% >", bar.c_str(), choice_.volume);
         break;
       }
-      case Item::Mute: std::snprintf(text, sizeof text, "Mute:    < %s >", choice_.muted ? "On" : "Off"); break;
-      case Item::SoundOptions: std::snprintf(text, sizeof text, "Sound options..."); break;
-      case Item::ControlOptions: std::snprintf(text, sizeof text, "Control options..."); break;
+      case Item::Mute: std::snprintf(text, sizeof text, "Mute: < %s >", choice_.muted ? "On" : "Off"); break;
+      case Item::SoundOptions: std::snprintf(text, sizeof text, "Sound"); break;
+      case Item::ControlOptions: std::snprintf(text, sizeof text, "Controls"); break;
       case Item::ControlDevice: std::snprintf(text, sizeof text, "Device:   < %s >", view_ == 0 ? "Keyboard" : view_ == 1 ? "Xbox pad" : "PlayStation pad"); break;
-      case Item::KeyboardKeys: std::snprintf(text, sizeof text, view_ == 0 ? "Change bindings..." : "Change bindings: keyboard only"); break;
+      case Item::KeyboardKeys: std::snprintf(text, sizeof text, view_ == 0 ? "Change bindings" : "Change bindings: keyboard only"); break;
       case Item::ResetKeys: std::snprintf(text, sizeof text, "Reset keys to the usual ones"); break;
       case Item::KeyRow: {
         const auto action = static_cast<controls::Action>(index);
@@ -305,22 +305,22 @@ std::vector<std::string> Menu::rows() const
       }
       case Item::RumbleMotors: std::snprintf(text, sizeof text, "Vibration: < %s >", feedback::rumbleTitle(choice_.rumble)); break;
       case Item::SwapPads: std::snprintf(text, sizeof text, "Swap pads 1 and 2: %s", choice_.padCount >= 2 ? "Enter" : "(needs two pads)"); break;
-      case Item::LightBar: std::snprintf(text, sizeof text, "Light bar:  < %s >", choice_.lightBar ? "On" : "Off"); break;
-      case Item::AutoPause: std::snprintf(text, sizeof text, "Auto-pause: < %s >", choice_.autoPause ? "On" : "Off"); break;
+      case Item::LightBar: std::snprintf(text, sizeof text, "Light bar: < %s >", choice_.lightBar ? "On" : "Off"); break;
+      case Item::AutoPause: std::snprintf(text, sizeof text, "Pause when left: < %s >", choice_.autoPause ? "On" : "Off"); break;
       case Item::TvType: std::snprintf(text, sizeof text, "TV type:      < %s >", choice_.blackWhite ? "Black & white" : "Colour"); break;
-      case Item::GameOptions: std::snprintf(text, sizeof text, "Game options..."); break;
-      case Item::Graphics: std::snprintf(text, sizeof text, "Graphics options..."); break;
-      case Item::ResetDefaults: std::snprintf(text, sizeof text, "Restore Defaults..."); break;
-      case Item::Quit: std::snprintf(text, sizeof text, "Quit the program..."); break;
-      case Item::RestoreNo: std::snprintf(text, sizeof text, "No, keep my settings"); break;
-      case Item::RestoreYes: std::snprintf(text, sizeof text, "Yes, restore the defaults"); break;
-      case Item::QuitNo: std::snprintf(text, sizeof text, "No, go back to the menu"); break;
-      case Item::QuitYes: std::snprintf(text, sizeof text, "Yes, quit the program"); break;
+      case Item::GameOptions: std::snprintf(text, sizeof text, "Game options"); break;
+      case Item::Graphics: std::snprintf(text, sizeof text, "Graphics options"); break;
+      case Item::ResetDefaults: std::snprintf(text, sizeof text, "Restore defaults"); break;
+      case Item::Quit: std::snprintf(text, sizeof text, "Quit game"); break;
+      case Item::RestoreNo: std::snprintf(text, sizeof text, "No"); break;
+      case Item::RestoreYes: std::snprintf(text, sizeof text, "Yes"); break;
+      case Item::QuitNo: std::snprintf(text, sizeof text, "No"); break;
+      case Item::QuitYes: std::snprintf(text, sizeof text, "Yes"); break;
       case Item::Background: std::snprintf(text, sizeof text, "Background:   < %s >", background::title(choice_.background)); break;
       case Item::Preview: std::snprintf(text, sizeof text, "Hide this menu to look at the background"); break;
-      case Item::Back: std::snprintf(text, sizeof text, "Back to the main menu"); break;
-      case Item::Achievements: std::snprintf(text, sizeof text, "Achievements...  (%d of %d)", choice_.progress.count(), achievements::kCount); break;
-      case Item::Statistics: std::snprintf(text, sizeof text, "Statistics..."); break;
+      case Item::Back: std::snprintf(text, sizeof text, "Back"); break;
+      case Item::Achievements: std::snprintf(text, sizeof text, "Achievements  (%d of %d)", choice_.progress.count(), achievements::kCount); break;
+      case Item::Statistics: std::snprintf(text, sizeof text, "Statistics"); break;
       case Item::Stat: std::snprintf(text, sizeof text, "%s", stats::rowText(static_cast<int>(index), choice_.totals).c_str()); break;
       case Item::Achievement: std::snprintf(text, sizeof text, "[%c] %s", choice_.progress.has(static_cast<int>(index)) ? 'x' : ' ', achievements::definition(static_cast<int>(index)).title); break;
     }

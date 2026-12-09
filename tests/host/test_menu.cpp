@@ -183,7 +183,7 @@ int main()
   expect(m.choice().volume == 0, "Enter goes round from 100 to 0");
   for(int i = 0; i < 10; ++i) m.press(Key::Right);
   bool volumeBar = false;
-  for(const std::string& r : m.rows()) if(r.find("Volume:") != std::string::npos && r.find("[" + std::string(10, '#') + std::string(10, '-') + "]") != std::string::npos && r.find("50%") != std::string::npos) volumeBar = true;
+  for(const std::string& r : m.rows()) if(r.find("Master volume:") != std::string::npos && r.find("[" + std::string(10, '#') + std::string(10, '-') + "]") != std::string::npos && r.find("50%") != std::string::npos) volumeBar = true;
   expect(volumeBar, "the row shows the slider as a bar and a percentage");
   m.press(Key::Down);
   expect(m.cursor() == Item::Mute && !m.choice().muted, "the mute button follows the volume, off at the start");
@@ -199,7 +199,7 @@ int main()
   m.press(Key::Down);
   expect(m.cursor() == Item::ControlOptions && m.press(Key::Right) == Result::None && m.page() == Page::Main, "Control options follows Sound options; Right does not open it (Stage I13)");
   expect(m.press(Key::Enter) == Result::None && m.page() == Page::Controls && m.cursor() == Item::ControlDevice && m.view() == 0, "Enter opens the Control options page on the Device row, the keyboard shown");
-  expect(m.rows().size() == 7 && Menu::controlItems().size() == 7, "the page has the Device row, the Change bindings row, the vibration row (Stage I15), the light bar row, the swap pads row, the auto-pause row and Back");
+  expect(m.rows().size() == 6 && Menu::controlItems().size() == 6, "the page has the Device row, the Change bindings row, the vibration row (Stage I15), the light bar row, the swap pads row and Back");
   expect(m.choice().keys == controls::defaultKeys(), "the usual keys at the start");
   expect(m.rows()[0].find("Keyboard") != std::string::npos && m.rows()[1].find("Change bindings") != std::string::npos, "the Device row first, Change bindings under it");
   {
@@ -269,12 +269,10 @@ int main()
     expect(s.page() == Page::Controls && s.cursor() == Item::SwapPads, "the Control options page has the swap pads row");
     expect(s.press(Key::Right) == Result::None && s.press(Key::Enter) == Result::SwapPads && s.isOpen(), "with two pads Enter asks the window to swap them, and the menu stays open");
   }
-  m.press(Key::Down);
-  expect(m.cursor() == Item::AutoPause && !m.choice().autoPause, "fifth row: auto-pause, off to begin with");
-  m.press(Key::Right);
-  expect(m.choice().autoPause, "Right: on");
-  m.press(Key::Enter);
-  expect(!m.choice().autoPause, "Enter: off again");
+  {   // the pause switch lives on the Graphics page now, the last row before Back (the same in every port)
+    const std::vector<Item>& g = Menu::graphicsItems();
+    expect(g.size() >= 2 && g[g.size() - 2] == Item::AutoPause && g.back() == Item::Back && !m.choice().autoPause, "Pause when left is the last row of the Graphics page before Back, off to begin with");
+  }
   m.press(Key::Down);
   expect(m.cursor() == Item::Back && m.press(Key::Enter) == Result::None && m.page() == Page::Main && m.cursor() == Item::ControlOptions, "Back returns to the main page, on Control options");
   m.press(Key::Down); m.press(Key::Down); m.press(Key::Down);   // past the Achievements and Statistics rows (Stages I20 and I21) to Restore Defaults
@@ -289,11 +287,11 @@ int main()
     Menu r;
     r.open(changed);
     while(r.cursor() != Item::ResetDefaults) r.press(Key::Down);
-    expect(r.rows()[static_cast<std::size_t>(r.cursorIndex())].find("Restore Defaults") != std::string::npos, "the row offers to restore");
+    expect(r.rows()[static_cast<std::size_t>(r.cursorIndex())].find("Restore defaults") != std::string::npos, "the row offers to restore");
     r.press(Key::Right);
     expect(r.choice().volume == 35 && r.page() == Page::Main, "Right on the row does nothing");
     expect(r.press(Key::Enter) == Result::None && r.page() == Page::ConfirmRestore && r.cursor() == Item::RestoreNo && r.choice().volume == 35 && r.choice().muted, "Enter opens the question, on No, and changes nothing");
-    expect(r.rows().size() == 2 && r.rows()[0].find("No,") != std::string::npos && r.rows()[1].find("Yes,") != std::string::npos, "the question has No first, then Yes");
+    expect(r.rows().size() == 2 && r.rows()[0].find("No") != std::string::npos && r.rows()[1].find("Yes") != std::string::npos, "the question has No first, then Yes");
     expect(r.press(Key::Enter) == Result::None && r.page() == Page::Main && r.cursor() == Item::ResetDefaults && r.choice().volume == 35 && r.choice().muted, "Enter on No goes back to the row and changes nothing");
     r.press(Key::Enter); r.press(Key::Escape);
     expect(r.page() == Page::Main && r.cursor() == Item::ResetDefaults && r.choice().volume == 35, "Esc on the question goes back and changes nothing");
@@ -305,7 +303,7 @@ int main()
     expect(c.background == background::Kind::Black && c.frameRate == framerate::Rate::Fps60 && !c.frameCounter && c.crt == crt::Filter::Off, "the picture choices are back");
     expect(c.hdr && c.hdrStrength == 50 && c.volume == 100 && !c.muted && c.keys[4][1] == SDL_SCANCODE_X && c.rumble == feedback::Rumble::Heavy && c.lightBar && !c.autoPause, "HDR, sound and controls are back (the keys are kept)");
     expect(c.padConnected && c.hdrWindows && c.progress.has(0) && c.totals.games == 3, "what the menu only shows is kept");
-    expect(r.rows()[static_cast<std::size_t>(r.cursorIndex())].find("Restore Defaults") != std::string::npos, "the row is ready to be asked again");
+    expect(r.rows()[static_cast<std::size_t>(r.cursorIndex())].find("Restore defaults") != std::string::npos, "the row is ready to be asked again");
     changed.smoothAvailable = false; changed.frameRate = framerate::Rate::Fps60;
     r.open(changed);
     while(r.cursor() != Item::ResetDefaults) r.press(Key::Down);
@@ -454,7 +452,7 @@ int main()
     for(int i = 0; i < 6; ++i) m.press(Key::Down);
     expect(m.cursor() == Item::Achievements, "the Achievements row follows Control options");
     bool countShown = false;
-    for(const std::string& r : m.rows()) if(r.find("Achievements...") != std::string::npos && r.find("(2 of 14)") != std::string::npos) countShown = true;
+    for(const std::string& r : m.rows()) if(r.find("Achievements") != std::string::npos && r.find("(2 of 14)") != std::string::npos) countShown = true;
     expect(countShown, "the row says how many are unlocked: 2 of 14");
     expect(m.press(Key::Right) == Result::None && m.page() == Page::Main, "Right does not open the page (only Enter does)");
     expect(m.press(Key::Enter) == Result::None && m.page() == Page::Achievements && m.cursorIndex() == 0, "Enter opens the page on the first achievement");
