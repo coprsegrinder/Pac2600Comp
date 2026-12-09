@@ -295,7 +295,7 @@ int main()
     expect(controls::bindKey(keys, Action::Down, 0, SDL_SCANCODE_I) && keys[1][0] == SDL_SCANCODE_I && keys[0][1] == SDL_SCANCODE_DOWN, "a key used elsewhere changes places with the old key");
     expect(controls::bindKey(keys, Action::Fire, 1, 0) && keys[4][1] == 0 && controls::keysText(keys, Action::Fire) == "Space", "0 empties a place");
     const KeyTable before = keys;
-    for(SDL_Scancode r : {SDL_SCANCODE_ESCAPE, SDL_SCANCODE_RETURN, SDL_SCANCODE_F1, SDL_SCANCODE_F7, SDL_SCANCODE_F11, SDL_SCANCODE_3, SDL_SCANCODE_BACKSPACE})
+    for(SDL_Scancode r : {SDL_SCANCODE_ESCAPE, SDL_SCANCODE_RETURN, SDL_SCANCODE_F1, SDL_SCANCODE_F7, SDL_SCANCODE_F11, SDL_SCANCODE_3, SDL_SCANCODE_DELETE})
       expect(controls::reservedKey(r) && !controls::bindKey(keys, Action::Fire, 1, r), "a reserved key is refused");
     expect(keys == before, "a refusal changes nothing");
     expect(!controls::reservedKey(SDL_SCANCODE_W) && !controls::reservedKey(SDL_SCANCODE_F2), "the game keys are free to move");

@@ -222,8 +222,8 @@ bool Menu::captureKey(int scancode)
   if(!open_ || !capturing_) return false;
   if(scancode == SDL_SCANCODE_ESCAPE) { capturing_ = false; note_.clear(); return true; }
   const auto action = static_cast<controls::Action>(cursor_);
-  const int code = scancode == SDL_SCANCODE_BACKSPACE ? 0 : scancode;
-  if(!controls::bindKey(choice_.keys, action, slot_, code)) { note_ = "That key keeps its job in the window (Esc, Enter, Backspace, F1, F7, F11, 1 to 5). Try another."; return true; }
+  const int code = scancode == SDL_SCANCODE_DELETE ? 0 : scancode;
+  if(!controls::bindKey(choice_.keys, action, slot_, code)) { note_ = "That key keeps its job in the window (Esc, Enter, Delete, F1, F7, F11, 1 to 5). Try another."; return true; }
   capturing_ = false;
   note_.clear();
   return true;

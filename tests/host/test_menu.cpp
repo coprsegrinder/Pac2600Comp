@@ -217,7 +217,7 @@ int main()
   m.press(Key::Enter); m.press(Key::Up);
   expect(!m.capturing(), "a menu key while waiting cancels it");
   m.press(Key::Enter);
-  expect(m.captureKey(SDL_SCANCODE_BACKSPACE) && m.choice().keys[1][1] == 0, "Backspace empties the place");
+  expect(m.captureKey(SDL_SCANCODE_DELETE) && m.choice().keys[1][1] == 0, "Delete empties the place");
   for(int i = 0; i < 12 && m.cursor() != Item::ResetKeys; ++i) m.press(Key::Down);
   expect(m.cursor() == Item::ResetKeys && m.press(Key::Enter) == Result::None && m.choice().keys == controls::defaultKeys(), "Reset keys puts the usual keys back");
   m.press(Key::Down);

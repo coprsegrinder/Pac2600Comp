@@ -46,7 +46,7 @@ KeyTable defaultKeys();                                  // the keys of the tabl
 std::string keyName(int scancode);                       // "none" for 0, else SDL's name ("Up", "W", "Space", "Keypad 5")
 std::string keysText(const KeyTable& keys, Action action);   // "Up, W", "Space", "none"
 const char* actionTitle(Action action);                  // as the keys page lists it: "Up", "Fire", "Select (hold)"
-bool reservedKey(int scancode);                          // Esc, Enter, F1, F7, F11, 1 to 5 and Backspace keep their jobs in the window and cannot be given to an action
+bool reservedKey(int scancode);                          // Esc, Enter, F1, F7, F11, 1 to 5 and Delete keep their jobs in the window and cannot be given to an action
 // Gives `scancode` to a place of an action. A key an action already has elsewhere changes places with it, so no key does two things and nothing becomes unbound by accident.
 // 0 empties the place. A reserved key is refused (false).
 bool bindKey(KeyTable& keys, Action action, int slot, int scancode);

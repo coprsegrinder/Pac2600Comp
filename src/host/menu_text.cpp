@@ -113,8 +113,8 @@ void appendControlsText(std::vector<std::string>& out, int width, const controls
     for(const std::string& line : wrap(text, width)) out.push_back(line);
   };
   if(keysRow)
-    paragraph("Choose the keys. Each action has two places for a key: Left and Right pick the place, Enter waits for the new key (Esc cancels, Backspace empties the place). "
-              "A key that another action has changes places with it. Esc, Enter, Backspace, F1, F7, F11 and 1 to 5 keep their jobs. It takes effect at once and is remembered; Restore Defaults leaves the keys alone.");
+    paragraph("Choose the keys. Each action has two places for a key: Left and Right pick the place, Enter waits for the new key (Esc cancels, Delete empties the place). "
+              "A key that another action has changes places with it. Esc, Enter, Delete, F1, F7, F11 and 1 to 5 keep their jobs. It takes effect at once and is remembered; Restore Defaults leaves the keys alone.");
   else
     paragraph("The keys that play the game. Enter opens the page where you can change them.");
   if(!note.empty()) { out.push_back(""); paragraph(note); }

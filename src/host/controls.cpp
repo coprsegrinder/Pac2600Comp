@@ -80,7 +80,7 @@ const char* actionTitle(Action action)
 bool reservedKey(int scancode)
 {
   switch(scancode) {
-    case SDL_SCANCODE_ESCAPE: case SDL_SCANCODE_RETURN: case SDL_SCANCODE_KP_ENTER: case SDL_SCANCODE_BACKSPACE:
+    case SDL_SCANCODE_ESCAPE: case SDL_SCANCODE_RETURN: case SDL_SCANCODE_KP_ENTER: case SDL_SCANCODE_DELETE:
     case SDL_SCANCODE_F1: case SDL_SCANCODE_F7: case SDL_SCANCODE_F11:
     case SDL_SCANCODE_1: case SDL_SCANCODE_2: case SDL_SCANCODE_3: case SDL_SCANCODE_4: case SDL_SCANCODE_5: return true;
     default: return false;
