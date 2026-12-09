@@ -33,6 +33,7 @@ class Session {
     controls::Scheme keyboard = controls::Scheme::Both;   // Stage I13
     controls::PadFamily pad = controls::PadFamily::PlayStation;   // Stage I14
     bool padConnected = false;
+    int padCount = 0;
     feedback::Rumble rumble = feedback::Rumble::Heavy;   // Stage I15
     bool lightBar = true;
     achievements::Progress progress;                   // Stage I20

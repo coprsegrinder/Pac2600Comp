@@ -56,7 +56,7 @@ const std::vector<Item>& Menu::items()
 
 const std::vector<Item>& Menu::controlItems()
 {
-  static const std::vector<Item> all = {Item::KeyboardKeys, Item::RumbleMotors, Item::LightBar, Item::AutoPause, Item::Back};
+  static const std::vector<Item> all = {Item::KeyboardKeys, Item::RumbleMotors, Item::LightBar, Item::SwapPads, Item::AutoPause, Item::Back};
   return all;
 }
 
@@ -161,6 +161,7 @@ Result Menu::press(Key key)
     case Item::KeyboardKeys: choice_.keyboard = controls::nextScheme(choice_.keyboard, step); return Result::None;
     case Item::RumbleMotors: choice_.rumble = feedback::nextRumble(choice_.rumble, step); return Result::None;
     case Item::LightBar: choice_.lightBar = !choice_.lightBar; return Result::None;
+    case Item::SwapPads: return key == Key::Enter && choice_.padCount >= 2 ? Result::SwapPads : Result::None;
     case Item::AutoPause: choice_.autoPause = !choice_.autoPause; return Result::None;
     case Item::Volume:   // a slider in steps of 5, like the HDR highlights: Left and Right stop at the ends, Enter goes round
       if(key == Key::Enter) choice_.volume = (choice_.volume + 5) % 105;
@@ -207,6 +208,7 @@ void Menu::restoreDefaults()
   choice_.hdrWindows = keep.hdrWindows;
   choice_.pad = keep.pad;
   choice_.padConnected = keep.padConnected;
+  choice_.padCount = keep.padCount;
   choice_.progress = keep.progress;
   choice_.totals = keep.totals;
   if(!choice_.smoothAvailable && framerate::smooth(choice_.frameRate)) choice_.frameRate = framerate::Rate::Fps60;
@@ -255,6 +257,7 @@ std::vector<std::string> Menu::rows() const
       case Item::ControlOptions: std::snprintf(text, sizeof text, "Control options..."); break;
       case Item::KeyboardKeys: std::snprintf(text, sizeof text, "Keyboard:  < %s >", controls::schemeTitle(choice_.keyboard)); break;
       case Item::RumbleMotors: std::snprintf(text, sizeof text, "Vibration: < %s >", feedback::rumbleTitle(choice_.rumble)); break;
+      case Item::SwapPads: std::snprintf(text, sizeof text, "Swap pads 1 and 2: %s", choice_.padCount >= 2 ? "Enter" : "(needs two pads)"); break;
       case Item::LightBar: std::snprintf(text, sizeof text, "Light bar:  < %s >", choice_.lightBar ? "On" : "Off"); break;
       case Item::AutoPause: std::snprintf(text, sizeof text, "Auto-pause: < %s >", choice_.autoPause ? "On" : "Off"); break;
       case Item::TvType: std::snprintf(text, sizeof text, "TV type:      < %s >", choice_.blackWhite ? "Black & white" : "Colour"); break;
@@ -349,6 +352,9 @@ std::vector<std::string> Menu::explanation(int width) const
       appendHdrText(out, width, choice_.hdrWindows, cursor() == Item::HdrHighlights);
       break;
     case Item::ControlOptions:
+    case Item::SwapPads:
+      appendSwapText(out, width, choice_.padCount);
+      break;
     case Item::RumbleMotors:
     case Item::LightBar:
       appendFeedbackText(out, width, choice_.padConnected);

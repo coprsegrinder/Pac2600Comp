@@ -11,6 +11,8 @@ namespace host {
 // Gives the console what the keyboard adds up to. extraReset is for tests that press Reset by frame number.
 bool playerTwoToPlay(const std::uint8_t* ram) { return (ram[0xE6 - 0x80] & 0xC0) == 0xC0; }
 
+int twoPlayerTurn(const std::uint8_t* ram) { return (ram[0xE6 - 0x80] & 0x40) ? ((ram[0xE6 - 0x80] & 0x80) ? 2 : 1) : 0; }
+
 void applyInput(Emulator& emulator, const controls::Input& in, bool extraReset, bool sharedControls)
 {
   // The fire button stays on the left joystick: the game reads no other, and the game-over restart uses it.

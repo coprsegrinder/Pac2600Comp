@@ -15,6 +15,8 @@ namespace host {
 void applyInput(Emulator& emulator, const controls::Input& in, bool extraReset, bool sharedControls = false);
 // True when the game's memory says a two-player game is on ($E6 bit 6) and it is player 2's turn (bit 7).
 bool playerTwoToPlay(const std::uint8_t* ram);
+// 0: no two-player game is running, 1 or 2: whose turn it is in a two-player game ($E6: bit 6 = a two-player game, bit 7 = player 2's turn).
+int twoPlayerTurn(const std::uint8_t* ram);
 
 // The virtual pad of the tests (--pad-check, --push-pad): a DualShock 4, or with --pad-model dualsense a DualSense or with --pad-model xbox an Xbox 360 pad. Sony's vendor and product numbers make SDL take it for the
 // real thing (Stage I17).
@@ -80,13 +82,24 @@ public:
     return text;
   }
 
-  // What all the open pads together are doing now.
+  // Whose turn it is in a two-player game (twoPlayerTurn): 0 when none is running. With two pads, the pad in place 1 plays player 1's turns and the pad in place 2 player 2's; one pad plays both.
+  void setTurn(int turn) { turn_ = turn; }
+  // The pads' places: the first pad plugged in is place 1, the next place 2. Swapping exchanges the two (until a pad is unplugged and another takes its place).
+  bool canSwap() const { return pads_.size() >= 2; }
+  void swapPlaces() { if(canSwap()) { std::swap(pads_[0], pads_[1]); secondWasReset_ = false; } }
+
+  // What the pads are doing for the game now (see controls::padsForTurn).
   controls::PadState poll()
   {
     controls::PadState total;
     if(!active_) return total;
-    for(Pad& p : pads_) total = controls::combine(total, controls::padState(read(p), p.stick));
-    return total;
+    std::vector<controls::PadState> states;
+    for(Pad& p : pads_) states.push_back(controls::padState(read(p), p.stick));
+    if(turn_ == 0 && states.size() >= 2) {   // before a two-player game: whoever presses Start (Reset) is player 1, so the second pad swaps places with the first
+      if(states[1].reset && !states[0].reset && !secondWasReset_) { std::swap(pads_[0], pads_[1]); std::swap(states[0], states[1]); }
+      secondWasReset_ = states[1].reset;
+    }
+    return controls::padsForTurn(states, turn_);
   }
 
   // What new presses on the open pads ask of the window (Stage I14): the menu, a move in it, a console switch. `nowMs` is any steady clock in milliseconds.
@@ -192,7 +205,8 @@ private:
   }
 
   std::vector<Pad> pads_;
-  bool started_ = false, active_ = true, lightUsed_ = false;
+  bool started_ = false, active_ = true, lightUsed_ = false, secondWasReset_ = false;
+  int turn_ = 0;
   std::string problem_;
 };
 

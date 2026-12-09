@@ -192,6 +192,14 @@ PadState combine(const PadState& a, const PadState& b)
   return p;
 }
 
+PadState padsForTurn(const std::vector<PadState>& states, int turn)
+{
+  if(turn >= 1 && turn <= 2 && states.size() >= 2) return states[static_cast<std::size_t>(turn - 1)];
+  PadState total;
+  for(const PadState& s : states) total = combine(total, s);
+  return total;
+}
+
 Input merge(const Input& keyboard, const PadState& pad)
 {
   Input i = keyboard;

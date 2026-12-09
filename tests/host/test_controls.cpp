@@ -27,6 +27,22 @@ static bool onlyDirection(const Input& i, bool up, bool down, bool left, bool ri
 
 int main()
 {
+  {   // C2: a pad each in a two-player game (controls::padsForTurn)
+    controls::PadState a, b;
+    a.up = true; a.fire = true;
+    b.left = true;
+    const std::vector<controls::PadState> two = {a, b};
+    auto same = [](const controls::PadState& x, const controls::PadState& y) { return x.up == y.up && x.down == y.down && x.left == y.left && x.right == y.right && x.fire == y.fire && x.select == y.select && x.reset == y.reset; };
+    expect(same(controls::padsForTurn(two, 1), a), "two pads, player 1's turn: the first pad plays");
+    expect(same(controls::padsForTurn(two, 2), b), "two pads, player 2's turn: the second pad plays");
+    const controls::PadState both = controls::padsForTurn(two, 0);
+    expect(both.up && both.fire && both.left, "no two-player game: both pads count, as before");
+    const std::vector<controls::PadState> one = {a};
+    expect(same(controls::padsForTurn(one, 1), a) && same(controls::padsForTurn(one, 2), a), "one pad plays both turns");
+    expect(!controls::padsForTurn({}, 1).any() && !controls::padsForTurn({}, 0).any(), "no pad: nothing");
+    const std::vector<controls::PadState> three = {a, b, a};
+    expect(same(controls::padsForTurn(three, 2), b) && same(controls::padsForTurn(three, 1), a), "a third pad does not play in a two-player game");
+  }
   // The table: every key is used once, none is one of the keys the window itself uses.
   std::set<SDL_Scancode> seen;
   bool duplicate = false, reserved = false;

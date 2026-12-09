@@ -142,6 +142,19 @@ void appendControlsText(std::vector<std::string>& out, int width, controls::Sche
 }
 
 
+// The explanation of the Swap pads row: in a two-player game with two pads each player uses a pad.
+void appendSwapText(std::vector<std::string>& out, int width, int padCount)
+{
+  auto paragraph = [&](const std::string& text) {
+    for(const std::string& line : wrap(text, width)) out.push_back(line);
+  };
+  paragraph("In a game for two players with two pads, the first pad plays player 1's turns and the second pad player 2's turns (the console has two joystick ports). "
+            "One pad plays both turns. The keyboard plays every turn. Whoever presses Start (the Options button) first is player 1: before a game begins, the second pad's Start "
+            "swaps the pads. Enter on this row swaps them by hand. It lasts until a pad is unplugged and another takes its place.");
+  out.push_back("");
+  paragraph(padCount >= 2 ? "Two pads are connected: Enter swaps them." : "Fewer than two pads are connected: there is nothing to swap.");
+}
+
 // The explanation of the Vibration and Light bar rows (Stage I15, D-021), which also tells how the light bar behaves. Both only send things out to the pad; the game is never changed.
 void appendFeedbackText(std::vector<std::string>& out, int width, bool padConnected)
 {

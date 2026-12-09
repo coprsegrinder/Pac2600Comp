@@ -109,6 +109,9 @@ private:
 
 PadState padState(const PadReading& reading, StickDirection& stick);
 PadState combine(const PadState& a, const PadState& b);  // two pads at once: either one counts
+// A pad each in a two-player game (the console has two joystick ports): `states` is what each open pad does, in place order (place 1 first). `turn` is 0 when no two-player game is running
+// (every pad counts, as with one pad), else 1 or 2, whose turn it is: with two or more pads only the pad in that place plays; with one pad that pad plays both turns.
+PadState padsForTurn(const std::vector<PadState>& states, int turn);
 Input merge(const Input& keyboard, const PadState& pad);  // keyboard and pad at once; opposite directions cancel
 
 }  // namespace controls

@@ -198,7 +198,7 @@ int main()
   m.press(Key::Down);
   expect(m.cursor() == Item::ControlOptions && m.press(Key::Right) == Result::None && m.page() == Page::Main, "Control options follows Sound options; Right does not open it (Stage I13)");
   expect(m.press(Key::Enter) == Result::None && m.page() == Page::Controls && m.cursor() == Item::KeyboardKeys, "Enter opens the Control options page on the keyboard row");
-  expect(m.rows().size() == 5 && Menu::controlItems().size() == 5, "the page has the keyboard row, the vibration row (Stage I15), the light bar row, the auto-pause row and Back");
+  expect(m.rows().size() == 6 && Menu::controlItems().size() == 6, "the page has the keyboard row, the vibration row (Stage I15), the light bar row, the swap pads row, the auto-pause row and Back");
   expect(m.choice().keyboard == controls::Scheme::Both, "both sets of keys at the start (as it always was)");
   m.press(Key::Right);
   expect(m.choice().keyboard == controls::Scheme::Arrows, "Right: the arrow keys only");
@@ -232,7 +232,22 @@ int main()
   m.press(Key::Enter);
   expect(m.choice().lightBar, "Enter: on again");
   m.press(Key::Down);
-  expect(m.cursor() == Item::AutoPause && !m.choice().autoPause, "fourth row: auto-pause, off to begin with");
+  expect(m.cursor() == Item::SwapPads, "fourth row: swap pads");
+  expect(m.press(Key::Enter) == Result::None && m.press(Key::Right) == Result::None, "with no pad connected, Enter on it does nothing");
+  bool swapNeeds = false;
+  for(const std::string& r : m.rows()) if(r.find("Swap pads") != std::string::npos) swapNeeds = r.find("needs two pads") != std::string::npos;
+  expect(swapNeeds, "the row says it needs two pads");
+  {
+    menu::Choice two = m.choice(); two.padCount = 2;
+    Menu s; s.open(two);
+    while(s.cursor() != Item::ControlOptions) s.press(Key::Down);
+    s.press(Key::Enter);
+    while(s.cursor() != Item::SwapPads && s.page() == Page::Controls) s.press(Key::Down);
+    expect(s.page() == Page::Controls && s.cursor() == Item::SwapPads, "the Control options page has the swap pads row");
+    expect(s.press(Key::Right) == Result::None && s.press(Key::Enter) == Result::SwapPads && s.isOpen(), "with two pads Enter asks the window to swap them, and the menu stays open");
+  }
+  m.press(Key::Down);
+  expect(m.cursor() == Item::AutoPause && !m.choice().autoPause, "fifth row: auto-pause, off to begin with");
   m.press(Key::Right);
   expect(m.choice().autoPause, "Right: on");
   m.press(Key::Enter);

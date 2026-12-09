@@ -23,7 +23,7 @@ enum class Item { Resume, NewGame, GameOptions, Graphics, Quit,  // the main pag
                   Crt, Hdr, HdrHighlights,                 // on the "Graphics options" page, after the TV type (Stages I11 and I10)
                   Background, TvType, Preview,                     // the "Graphics options" page (Stage I7; the TV type moved there in I8)
                   SoundOptions, Volume, Mute,                      // the "Sound options" page (Stage I12): a row on the main page, then a slider and a mute button
-                  ControlOptions, KeyboardKeys, RumbleMotors, LightBar, AutoPause,                    // the "Control options" page (Stage I13): a row on the main page, then the choice of keys
+                  ControlOptions, KeyboardKeys, RumbleMotors, LightBar, SwapPads, AutoPause,                    // the "Control options" page (Stage I13): a row on the main page, then the choice of keys
                   Achievements, Achievement,                       // the "Achievements" page (Stage I20): a row on the main page, then a row for each achievement
                   Statistics, Stat,                                // the "Statistics" page (Stage I21): a row on the main page, then a read-only row for each total
                   QuitNo, QuitYes,                                 // the "Really quit?" page: the safe answer first
@@ -31,7 +31,7 @@ enum class Item { Resume, NewGame, GameOptions, Graphics, Quit,  // the main pag
                   ResetDefaults,                                   // a row on the main page: opens the "Restore defaults?" page
                   Back };                                          // the last row of every page
 enum class Page { Main, GameOptions, Graphics, Sound, Controls, Achievements, Statistics, ConfirmQuit, ConfirmRestore };
-enum class Result { None, Resume, StartGame, Quit };
+enum class Result { None, Resume, StartGame, Quit, SwapPads };   // SwapPads: exchange the pads of player 1 and player 2 (done by the window)
 
 inline constexpr int kGames = 8;  // the console's Game Select offers 8 games, each for one or two players (docs\F17_STATES.md)
 
@@ -53,6 +53,7 @@ struct Choice {
   controls::Scheme keyboard = controls::Scheme::Both;      // which keys steer the joystick (Stage I13); takes effect at once
   controls::PadFamily pad = controls::PadFamily::PlayStation;   // the pad whose buttons the Control options page lists (Stage I14); a DualShock 4 when none is connected
   bool padConnected = false;                               // for the explanation only
+  int padCount = 0;                                        // how many pads are connected (the Swap pads row needs two)
   feedback::Rumble rumble = feedback::Rumble::Heavy;       // how strongly the pad rumbles at the game's events (Stage I15); takes effect at once
   bool lightBar = true;                                    // the light bar of a DualShock 4 or DualSense follows the game (On) or is put out (Off); takes effect at once
   bool autoPause = false;                                  // leaving the window or unplugging a pad opens the menu; takes effect at once

@@ -114,6 +114,7 @@ double playWindow(SDL_Window* window, SDL_Renderer*& renderer, const std::string
   std::vector<std::uint32_t> sharedPixels;
   int sharedHeight = 0;
   std::array<std::uint8_t, 128> sharedRam{};  // the game's memory after the frame that sharedPixels shows (for the arcade panel)
+  std::atomic<int> playerTurn{0};   // 0: no two-player game is running, 1 or 2: whose turn it is (twoPlayerTurn); the pads follow it
   long long sharedFrame = 0;  // number of the picture in sharedPixels (frames run so far)
   std::shared_ptr<const SmoothSnapshot> sharedSnapshot;  // the same frame as a smooth picture, when smooth motion is on
   Uint64 sharedStepAt = 0;                                 // when the game thread had it ready (SDL ticks, nanoseconds)
@@ -166,6 +167,7 @@ double playWindow(SDL_Window* window, SDL_Renderer*& renderer, const std::string
         applyInput(emulator, in, false, sharedControls);
         emulator.runFrame();
         menuSession.publish(emulator.ram());
+        playerTurn = twoPlayerTurn(emulator.ram());
         feedbackHub.gameFrame(emulator.ram(), in.leftDifficultyA, in.rightDifficultyA);  achievementDriver.gameFrame(emulator.ram());  statsDriver.gameFrame(emulator.ram());
         if(fingerprints) {
           char hash[17];
@@ -208,7 +210,7 @@ double playWindow(SDL_Window* window, SDL_Renderer*& renderer, const std::string
   auto openMenu = [&]() {
     keyboard.releaseAll();  // no direction may stay held while the game is stopped
     menuSession.open(keyboard.input(), menu::Session::Window{screen.backgroundKind, rate, counterOn, emulator.smoothAvailable(), screen.crt, hdrWanted, hdrPercent, screenState.hdrOn,
-                                                                       volumePercent, soundMuted, keyboard.scheme(), pads.family(), pads.count() > 0, padFeedback.rumble(), padFeedback.lightBar(), achievementDriver.progress(), statsDriver.totals(), autoPauseOn});
+                                                                       volumePercent, soundMuted, keyboard.scheme(), pads.family(), pads.count() > 0, pads.count(), padFeedback.rumble(), padFeedback.lightBar(), achievementDriver.progress(), statsDriver.totals(), autoPauseOn});
     menuOpenedAtFrame = framesNow();
     ++menuOpens;
   };
@@ -236,6 +238,7 @@ double playWindow(SDL_Window* window, SDL_Renderer*& renderer, const std::string
       }
       if(c.autoPause != autoPauseOn) { autoPauseOn = c.autoPause; remember("auto_pause", autoPauseOn ? "on" : "off"); }  if(c.frameCounter != counterOn) { counterOn = c.frameCounter; remember("frame_counter", counterOn ? "on" : "off"); }
       if(result == menu::Result::Quit) running = false;
+      if(result == menu::Result::SwapPads) pads.swapPlaces();
   };
   auto menuKey = [&](const SDL_Event& e, bool& running) -> bool {
     if(e.type != SDL_EVENT_KEY_DOWN) return false;
@@ -299,6 +302,7 @@ double playWindow(SDL_Window* window, SDL_Renderer*& renderer, const std::string
       if(const int before = pads.count(); (pads.handleEvent(e), pads.count() < before)) pauseByItself();   // a pad was unplugged
     }
     // Stage I14 (D-020): the pad's menu button, menu moves and switch buttons (pad_driver.cpp); the pad does not play while the menu is open.
+    pads.setTurn(playerTurn.load());
     const controls::PadState padNow = padDriver.update(pads, keyboard, PadMenuHooks{[&]() { return menuSession.isOpen(); }, openMenu, [&](menu::Key k) { menuPress(k, running); }},
                                                        static_cast<long long>(SDL_GetTicks()));
     padFeedback.update(pads, feedbackHub);  achievementDriver.update(static_cast<long long>(SDL_GetTicks()));  statsDriver.update(static_cast<long long>(SDL_GetTicks()));
