@@ -27,9 +27,10 @@ enum class Item { Resume, NewGame, GameOptions, Graphics, Quit,  // the main pag
                   Achievements, Achievement,                       // the "Achievements" page (Stage I20): a row on the main page, then a row for each achievement
                   Statistics, Stat,                                // the "Statistics" page (Stage I21): a row on the main page, then a read-only row for each total
                   QuitNo, QuitYes,                                 // the "Really quit?" page: the safe answer first
-                  ResetDefaults,                                   // a row on the main page: put every setting back to its standard value (asks twice)
+                  RestoreNo, RestoreYes,                           // the "Restore defaults?" page: the safe answer first
+                  ResetDefaults,                                   // a row on the main page: opens the "Restore defaults?" page
                   Back };                                          // the last row of every page
-enum class Page { Main, GameOptions, Graphics, Sound, Controls, Achievements, Statistics, ConfirmQuit };
+enum class Page { Main, GameOptions, Graphics, Sound, Controls, Achievements, Statistics, ConfirmQuit, ConfirmRestore };
 enum class Result { None, Resume, StartGame, Quit };
 
 inline constexpr int kGames = 8;  // the console's Game Select offers 8 games, each for one or two players (docs\F17_STATES.md)
@@ -52,7 +53,7 @@ struct Choice {
   controls::Scheme keyboard = controls::Scheme::Both;      // which keys steer the joystick (Stage I13); takes effect at once
   controls::PadFamily pad = controls::PadFamily::PlayStation;   // the pad whose buttons the Control options page lists (Stage I14); a DualShock 4 when none is connected
   bool padConnected = false;                               // for the explanation only
-  feedback::Rumble rumble = feedback::Rumble::Off;         // how strongly the pad rumbles at the game's events (Stage I15); takes effect at once
+  feedback::Rumble rumble = feedback::Rumble::Heavy;       // how strongly the pad rumbles at the game's events (Stage I15); takes effect at once
   bool lightBar = true;                                    // the light bar of a DualShock 4 or DualSense follows the game (On) or is put out (Off); takes effect at once
   bool autoPause = false;                                  // leaving the window or unplugging a pad opens the menu; takes effect at once
   achievements::Progress progress;                         // which achievements are unlocked, for the Achievements page (Stage I20); not changed by the menu
@@ -91,6 +92,7 @@ class Menu {
   static const std::vector<Item>& controlItems();   // the rows of the "Control options" page
   static const std::vector<Item>& achievementItems();   // the rows of the "Achievements" page: one for each achievement, then Back (Stage I20)
   static const std::vector<Item>& quitItems();         // the rows of the "Really quit?" page: No, then Yes
+  static const std::vector<Item>& restoreItems();      // the rows of the "Restore defaults?" page: No, then Yes
   static const std::vector<Item>& statItems();          // the rows of the "Statistics" page: one for each total, then Back (Stage I21)
   int cursorIndex() const { return cursor_; }         // the number of the marked row on the page (the achievement rows all have the same Item)
   const std::vector<Item>& shown() const;
@@ -105,7 +107,7 @@ class Menu {
  private:
   void restoreDefaults();  // the choices back to the standard ones (see menu.cpp)
   void leaveSubPage();  // back to the main page, the cursor on the row that opened the page
-  bool open_ = false, previewing_ = false, resetAsked_ = false;   // resetAsked_: Enter was pressed once on "Restore standard settings"
+  bool open_ = false, previewing_ = false;
   Page page_ = Page::Main;
   int cursor_ = 0;
   Choice choice_;

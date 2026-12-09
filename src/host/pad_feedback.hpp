@@ -1,5 +1,5 @@
 // What the program gives back to a game pad (Stage I15, D-021): the colour of the light bar (a DualShock 4 has one; it is always on and follows the game) and the rumble
-// motors (a choice in the menu, off by default). Both are outputs only: they are worked out from the game's memory after each frame, never the other way round, so the
+// motors (a choice in the menu, Heavy by default). Both are outputs only: they are worked out from the game's memory after each frame, never the other way round, so the
 // game is not changed. No window code.
 #pragma once
 

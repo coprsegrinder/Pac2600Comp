@@ -39,7 +39,7 @@ int main(int argc, char** argv)
     expect(rumbleFromSetting(rumbleSettingName(r)) == r, std::string("rumble setting round trip: ") + rumbleSettingName(r));
     expect(nextRumble(r, 1) == static_cast<Rumble>((i + 1) % kRumbles) && nextRumble(r, -1) == static_cast<Rumble>((i + kRumbles - 1) % kRumbles), "Left and Right wrap round the rumbles");
   }
-  expect(rumbleFromSetting("") == Rumble::Off && rumbleFromSetting("loud") == Rumble::Off, "unknown or empty settings mean Off");
+  expect(rumbleFromSetting("") == Rumble::Heavy && rumbleFromSetting("loud") == Rumble::Heavy && rumbleFromSetting("off") == Rumble::Off, "an empty or unknown setting means Heavy, the default; only the word off means Off");
   expect(rumbleFromSetting("strong") == Rumble::Heavy, "an older settings file that says strong still means Heavy");
 
   // The light bar's reactions, a step per game frame.

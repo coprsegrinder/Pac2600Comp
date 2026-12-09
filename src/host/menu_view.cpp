@@ -22,6 +22,7 @@ static std::string pageTitle(const menu::Menu& menu)
     case menu::Page::Achievements: return "ACHIEVEMENTS   (" + std::to_string(menu.choice().progress.count()) + " of " + std::to_string(achievements::kCount) + " unlocked)";
     case menu::Page::Statistics: return "STATISTICS   (the game is paused)";
     case menu::Page::ConfirmQuit: return "REALLY QUIT?   (the game is paused)";
+    case menu::Page::ConfirmRestore: return "RESTORE DEFAULTS?   (the game is paused)";
     case menu::Page::Main: break;
   }
   return "MENU   (the game is paused)";

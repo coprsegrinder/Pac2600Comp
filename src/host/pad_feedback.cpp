@@ -10,7 +10,7 @@ const char* rumbleTitle(Rumble rumble) { return rumble == Rumble::Light ? "Light
 
 const char* rumbleSettingName(Rumble rumble) { return rumble == Rumble::Light ? "light" : rumble == Rumble::Heavy ? "heavy" : "off"; }
 
-Rumble rumbleFromSetting(const std::string& text) { return text == "light" ? Rumble::Light : text == "heavy" || text == "strong" ? Rumble::Heavy : Rumble::Off; }
+Rumble rumbleFromSetting(const std::string& text) { return text == "off" ? Rumble::Off : text == "light" ? Rumble::Light : Rumble::Heavy; }   // Heavy is the default: a missing or unknown word, "heavy", and the "strong" of earlier versions
 
 Pulse pulseFor(unsigned events, Rumble rumble)
 {

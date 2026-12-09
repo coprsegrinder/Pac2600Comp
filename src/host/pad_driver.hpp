@@ -19,7 +19,7 @@ struct PadMenuHooks {
 };
 
 // What goes out to the pad (Stage I15, D-021): the light bar of a DualShock 4 follows the game (always on), and a rumble pulse for the game's events when the rumble is on
-// (rumble= in settings.ini and the menu; off by default).
+// (rumble= in settings.ini and the menu; Heavy by default).
 class FeedbackDriver {
  public:
   explicit FeedbackDriver(const std::string& settingsFile);
@@ -30,7 +30,7 @@ class FeedbackDriver {
   void update(Pads& pads, feedback::Hub& hub);   // once each time round the window loop
 
  private:
-  feedback::Rumble rumble_ = feedback::Rumble::Off;
+  feedback::Rumble rumble_ = feedback::Rumble::Heavy;
   bool lightBar_ = true;
 };
 

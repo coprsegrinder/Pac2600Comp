@@ -17,7 +17,8 @@ The Git tag of a published release is `vX.Y.Z` (for example `v1.0.0`). Three old
 - Auto-pause (Escape menu, Control options; off by default): the menu opens when the window is left or a game pad is unplugged. The game itself is unchanged.
 - The light bar of a PlayStation pad has a setting now: Control options > Light bar, On (the default, as before) or Off (the light is put out); kept in settings.ini as `light_bar`. The rumble row is now called Vibration. Its levels are now Off / Light / Heavy, as in the other Pac-Man ports (Strong was renamed Heavy; an older settings file that says `strong` still works).
 - Quit from the menu asks "Really quit?" first (the safe answer, No, is marked; the window's close button still closes at once).
-- Restore the standard settings (main page of the Escape menu; press Enter twice): puts every choice in the menu back to its first-start value. Achievements and statistics are not touched.
+- Restore Defaults (main page of the Escape menu, above Quit): asks first on a question page (No is marked; Esc also goes back), then Yes puts every choice in the menu back to its first-start value without restarting the game. Achievements and statistics are not touched. (It was "Restore the standard settings", pressed twice.)
+- Vibration now starts on Heavy, like the other Pac-Man ports (it was Off). A settings.ini with `rumble=off` or `rumble=light` keeps that choice; one without the line gets Heavy.
 
 ## [1.0.0] - 2026-10-29
 
