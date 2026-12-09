@@ -12,11 +12,11 @@
 namespace feedback {
 
 // The rumble motors.
-enum class Rumble { Off, Light, Strong };
+enum class Rumble { Off, Light, Heavy };
 inline constexpr int kRumbles = 3;
 Rumble nextRumble(Rumble rumble, int step);
 const char* rumbleTitle(Rumble rumble);
-const char* rumbleSettingName(Rumble rumble);            // off | light | strong
+const char* rumbleSettingName(Rumble rumble);            // off | light | heavy
 Rumble rumbleFromSetting(const std::string& text);       // anything else is Off
 
 // Things the game does that are worth a pulse or a change of colour.

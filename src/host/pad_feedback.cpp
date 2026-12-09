@@ -6,17 +6,17 @@ namespace feedback {
 
 Rumble nextRumble(Rumble rumble, int step) { return static_cast<Rumble>((static_cast<int>(rumble) + kRumbles + step) % kRumbles); }
 
-const char* rumbleTitle(Rumble rumble) { return rumble == Rumble::Light ? "Light" : rumble == Rumble::Strong ? "Strong" : "Off"; }
+const char* rumbleTitle(Rumble rumble) { return rumble == Rumble::Light ? "Light" : rumble == Rumble::Heavy ? "Heavy" : "Off"; }
 
-const char* rumbleSettingName(Rumble rumble) { return rumble == Rumble::Light ? "light" : rumble == Rumble::Strong ? "strong" : "off"; }
+const char* rumbleSettingName(Rumble rumble) { return rumble == Rumble::Light ? "light" : rumble == Rumble::Heavy ? "heavy" : "off"; }
 
-Rumble rumbleFromSetting(const std::string& text) { return text == "light" ? Rumble::Light : text == "strong" ? Rumble::Strong : Rumble::Off; }
+Rumble rumbleFromSetting(const std::string& text) { return text == "light" ? Rumble::Light : text == "heavy" || text == "strong" ? Rumble::Heavy : Rumble::Off; }
 
 Pulse pulseFor(unsigned events, Rumble rumble)
 {
   Pulse p;
   if(rumble == Rumble::Off) return p;
-  const unsigned big = rumble == Rumble::Strong ? 0xC000u : 0x5000u, small = rumble == Rumble::Strong ? 0x8000u : 0x3000u;
+  const unsigned big = rumble == Rumble::Heavy ? 0xC000u : 0x5000u, small = rumble == Rumble::Heavy ? 0x8000u : 0x3000u;
   auto add = [&](unsigned low, unsigned high, std::uint32_t ms) {   // low and high as a share of the full strength, in sixteenths
     p.low = static_cast<std::uint16_t>(std::max<unsigned>(p.low, big * low / 16));
     p.high = static_cast<std::uint16_t>(std::max<unsigned>(p.high, small * high / 16));

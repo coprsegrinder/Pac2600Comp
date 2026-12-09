@@ -222,7 +222,7 @@ int main()
   m.press(Key::Right);
   expect(m.choice().rumble == feedback::Rumble::Light, "Right: light");
   m.press(Key::Enter);
-  expect(m.choice().rumble == feedback::Rumble::Strong, "Enter moves it on: strong");
+  expect(m.choice().rumble == feedback::Rumble::Heavy, "Enter moves it on: heavy");
   m.press(Key::Right);
   expect(m.choice().rumble == feedback::Rumble::Off, "and round to off");
   m.press(Key::Down);

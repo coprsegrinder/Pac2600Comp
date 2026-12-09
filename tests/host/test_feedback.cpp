@@ -40,6 +40,7 @@ int main(int argc, char** argv)
     expect(nextRumble(r, 1) == static_cast<Rumble>((i + 1) % kRumbles) && nextRumble(r, -1) == static_cast<Rumble>((i + kRumbles - 1) % kRumbles), "Left and Right wrap round the rumbles");
   }
   expect(rumbleFromSetting("") == Rumble::Off && rumbleFromSetting("loud") == Rumble::Off, "unknown or empty settings mean Off");
+  expect(rumbleFromSetting("strong") == Rumble::Heavy, "an older settings file that says strong still means Heavy");
 
   // The light bar's reactions, a step per game frame.
   {
@@ -83,18 +84,18 @@ int main(int argc, char** argv)
 
   // The pulses.
   expect(pulseFor(PowerPill | GhostEaten | Death | Wafer, Rumble::Off).ms == 0, "no rumble when it is off");
-  for(Rumble r : {Rumble::Light, Rumble::Strong}) {
+  for(Rumble r : {Rumble::Light, Rumble::Heavy}) {
     const Pulse tap = pulseFor(Wafer, r);
     expect(tap.ms > 0 && tap.ms < pulseFor(PowerPill, r).ms && tap.high >= 0x3000, std::string("a wafer gives a short tap that is felt on ") + rumbleTitle(r));
   }
-  expect(pulseFor(Wafer | GhostEaten, Rumble::Strong).ms == pulseFor(GhostEaten, Rumble::Strong).ms, "a wafer does not shorten a ghost's pulse");
-  expect(pulseFor(0, Rumble::Strong).ms == 0, "no event, no pulse");
-  const Pulse tickL = pulseFor(PowerPill, Rumble::Light), tickS = pulseFor(PowerPill, Rumble::Strong);
-  expect(tickL.ms > 0 && tickS.low > tickL.low && tickS.high > tickL.high, "strong is stronger than light");
-  expect(pulseFor(Death, Rumble::Strong).ms > pulseFor(GhostEaten, Rumble::Strong).ms && pulseFor(GhostEaten, Rumble::Strong).ms > pulseFor(PowerPill, Rumble::Strong).ms,
+  expect(pulseFor(Wafer | GhostEaten, Rumble::Heavy).ms == pulseFor(GhostEaten, Rumble::Heavy).ms, "a wafer does not shorten a ghost's pulse");
+  expect(pulseFor(0, Rumble::Heavy).ms == 0, "no event, no pulse");
+  const Pulse tickL = pulseFor(PowerPill, Rumble::Light), tickS = pulseFor(PowerPill, Rumble::Heavy);
+  expect(tickL.ms > 0 && tickS.low > tickL.low && tickS.high > tickL.high, "heavy is stronger than light");
+  expect(pulseFor(Death, Rumble::Heavy).ms > pulseFor(GhostEaten, Rumble::Heavy).ms && pulseFor(GhostEaten, Rumble::Heavy).ms > pulseFor(PowerPill, Rumble::Heavy).ms,
          "a death rumbles longest, then a ghost, then a power pill");
-  expect(pulseFor(PowerPill | Death, Rumble::Strong).ms == pulseFor(Death, Rumble::Strong).ms, "events together give the longest");
-  expect(pulseFor(Death, Rumble::Strong).low == 0xC000, "the full strength of the big motor is 0xC000 for Strong");
+  expect(pulseFor(PowerPill | Death, Rumble::Heavy).ms == pulseFor(Death, Rumble::Heavy).ms, "events together give the longest");
+  expect(pulseFor(Death, Rumble::Heavy).low == 0xC000, "the full strength of the big motor is 0xC000 for Heavy");
 
   // The events, from the game's memory.
   {
