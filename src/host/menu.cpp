@@ -60,6 +60,12 @@ const std::vector<Item>& Menu::controlItems()
   return all;
 }
 
+const std::vector<Item>& Menu::quitItems()
+{
+  static const std::vector<Item> all = {Item::QuitNo, Item::QuitYes};
+  return all;
+}
+
 const std::vector<Item>& Menu::achievementItems()
 {
   static const std::vector<Item> all = [] {
@@ -107,6 +113,7 @@ const std::vector<Item>& Menu::shown() const
     case Page::Controls: return controlItems();
     case Page::Achievements: return achievementItems();
     case Page::Statistics: return statItems();
+    case Page::ConfirmQuit: return quitItems();
     case Page::Main: break;
   }
   return items();
@@ -179,7 +186,9 @@ Result Menu::press(Key key)
       return Result::None;
     case Item::Resume: if(key == Key::Enter) { open_ = false; return Result::Resume; } return Result::None;
     case Item::NewGame: if(key == Key::Enter) { open_ = false; return Result::StartGame; } return Result::None;
-    case Item::Quit: if(key == Key::Enter) { open_ = false; return Result::Quit; } return Result::None;
+    case Item::Quit: if(key == Key::Enter) { page_ = Page::ConfirmQuit; cursor_ = 0; } return Result::None;   // "Really quit?", on No
+    case Item::QuitNo: if(key == Key::Enter) leaveSubPage(); return Result::None;
+    case Item::QuitYes: if(key == Key::Enter) { open_ = false; return Result::Quit; } return Result::None;
   }
   return Result::None;
 }
@@ -201,7 +210,7 @@ void Menu::restoreDefaults()
 
 void Menu::leaveSubPage()
 {
-  const Item opener = page_ == Page::GameOptions ? Item::GameOptions : page_ == Page::Sound ? Item::SoundOptions : page_ == Page::Controls ? Item::ControlOptions : page_ == Page::Achievements ? Item::Achievements : page_ == Page::Statistics ? Item::Statistics : Item::Graphics;
+  const Item opener = page_ == Page::GameOptions ? Item::GameOptions : page_ == Page::Sound ? Item::SoundOptions : page_ == Page::Controls ? Item::ControlOptions : page_ == Page::Achievements ? Item::Achievements : page_ == Page::Statistics ? Item::Statistics : page_ == Page::ConfirmQuit ? Item::Quit : Item::Graphics;
   page_ = Page::Main;
   cursor_ = static_cast<int>(std::find(items().begin(), items().end(), opener) - items().begin());
 }
@@ -247,7 +256,9 @@ std::vector<std::string> Menu::rows() const
       case Item::GameOptions: std::snprintf(text, sizeof text, "Game options..."); break;
       case Item::Graphics: std::snprintf(text, sizeof text, "Graphics options..."); break;
       case Item::ResetDefaults: std::snprintf(text, sizeof text, "%s", resetAsked_ ? "Press Enter again to restore the standard settings" : "Restore the standard settings"); break;
-      case Item::Quit: std::snprintf(text, sizeof text, "Quit the program"); break;
+      case Item::Quit: std::snprintf(text, sizeof text, "Quit the program..."); break;
+      case Item::QuitNo: std::snprintf(text, sizeof text, "No, go back to the menu"); break;
+      case Item::QuitYes: std::snprintf(text, sizeof text, "Yes, quit the program"); break;
       case Item::Background: std::snprintf(text, sizeof text, "Background:   < %s >", background::title(choice_.background)); break;
       case Item::Preview: std::snprintf(text, sizeof text, "Hide this menu to look at the background"); break;
       case Item::Back: std::snprintf(text, sizeof text, "Back to the main menu"); break;
@@ -361,7 +372,13 @@ std::vector<std::string> Menu::explanation(int width) const
                 "It takes effect at once.");
       break;
     case Item::Quit:
-      paragraph("Close the program. (The window's close button does the same.)");
+      paragraph("Close the program. It asks first. (The window's close button closes it at once.)");
+      break;
+    case Item::QuitNo:
+      paragraph("Do not quit: back to the menu. (Esc does the same.)");
+      break;
+    case Item::QuitYes:
+      paragraph("Close the program now. The game in progress is lost; your settings, achievements and statistics are already saved.");
       break;
     case Item::Background: {
       paragraph("What fills the space around the game picture. The picture itself, always in its true 12:7 pixel shape and as large as the window allows, is "

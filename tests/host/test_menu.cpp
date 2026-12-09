@@ -268,7 +268,16 @@ int main()
   }
   m.press(Key::Down);
   expect(m.cursor() == Item::Quit && m.press(Key::Right) == Result::None, "Right on Quit does nothing");
-  expect(m.press(Key::Enter) == Result::Quit && !m.isOpen(), "Enter on Quit quits and closes");
+  expect(m.press(Key::Enter) == Result::None && m.isOpen() && m.page() == Page::ConfirmQuit && m.cursor() == Item::QuitNo, "Enter on Quit asks 'Really quit?', on the safe answer");
+  expect(m.press(Key::Enter) == Result::None && m.isOpen() && m.page() == Page::Main && m.cursor() == Item::Quit, "Enter on No goes back to the Quit row");
+  m.press(Key::Enter);
+  expect(m.press(Key::Escape) == Result::None && m.isOpen() && m.page() == Page::Main && m.cursor() == Item::Quit, "Escape on the question goes back and does not quit");
+  m.press(Key::Enter); m.press(Key::Up);
+  expect(m.cursor() == Item::QuitYes && m.press(Key::Right) == Result::None && m.isOpen(), "Up wraps to Yes; Right on it does nothing");
+  m.press(Key::Down);
+  expect(m.cursor() == Item::QuitNo, "and Down is back on No");
+  m.press(Key::Down);
+  expect(m.press(Key::Enter) == Result::Quit && !m.isOpen(), "Enter on Yes quits and closes");
   m.open(start);
   expect(m.press(Key::Escape) == Result::Resume && !m.isOpen(), "Escape closes the menu");
   m.open(start);

@@ -26,9 +26,10 @@ enum class Item { Resume, NewGame, GameOptions, Graphics, Quit,  // the main pag
                   ControlOptions, KeyboardKeys, RumbleMotors, AutoPause,                    // the "Control options" page (Stage I13): a row on the main page, then the choice of keys
                   Achievements, Achievement,                       // the "Achievements" page (Stage I20): a row on the main page, then a row for each achievement
                   Statistics, Stat,                                // the "Statistics" page (Stage I21): a row on the main page, then a read-only row for each total
+                  QuitNo, QuitYes,                                 // the "Really quit?" page: the safe answer first
                   ResetDefaults,                                   // a row on the main page: put every setting back to its standard value (asks twice)
                   Back };                                          // the last row of every page
-enum class Page { Main, GameOptions, Graphics, Sound, Controls, Achievements, Statistics };
+enum class Page { Main, GameOptions, Graphics, Sound, Controls, Achievements, Statistics, ConfirmQuit };
 enum class Result { None, Resume, StartGame, Quit };
 
 inline constexpr int kGames = 8;  // the console's Game Select offers 8 games, each for one or two players (docs\F17_STATES.md)
@@ -88,6 +89,7 @@ class Menu {
   static const std::vector<Item>& soundItems();     // the rows of the "Sound options" page
   static const std::vector<Item>& controlItems();   // the rows of the "Control options" page
   static const std::vector<Item>& achievementItems();   // the rows of the "Achievements" page: one for each achievement, then Back (Stage I20)
+  static const std::vector<Item>& quitItems();         // the rows of the "Really quit?" page: No, then Yes
   static const std::vector<Item>& statItems();          // the rows of the "Statistics" page: one for each total, then Back (Stage I21)
   int cursorIndex() const { return cursor_; }         // the number of the marked row on the page (the achievement rows all have the same Item)
   const std::vector<Item>& shown() const;

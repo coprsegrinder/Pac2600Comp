@@ -16,6 +16,7 @@ The Git tag of a published release is `vX.Y.Z` (for example `v1.0.0`). Three old
 
 - Auto-pause (Escape menu, Control options; off by default): the menu opens when the window is left or a game pad is unplugged. The game itself is unchanged.
 - Rumble levels are now Off / Light / Heavy, as in the other Pac-Man ports (Strong was renamed Heavy; an older settings file that says `strong` still works).
+- Quit from the menu asks "Really quit?" first (the safe answer, No, is marked; the window's close button still closes at once).
 - Restore the standard settings (main page of the Escape menu; press Enter twice): puts every choice in the menu back to its first-start value. Achievements and statistics are not touched.
 
 ## [1.0.0] - 2026-10-29
