@@ -142,7 +142,7 @@ void appendControlsText(std::vector<std::string>& out, int width, controls::Sche
 }
 
 
-// The explanation of the Rumble row (Stage I15, D-021), which also tells how the light bar behaves. Both only send things out to the pad; the game is never changed.
+// The explanation of the Vibration and Light bar rows (Stage I15, D-021), which also tells how the light bar behaves. Both only send things out to the pad; the game is never changed.
 void appendFeedbackText(std::vector<std::string>& out, int width, bool padConnected)
 {
   auto paragraph = [&](const std::string& text) {
@@ -151,8 +151,8 @@ void appendFeedbackText(std::vector<std::string>& out, int width, bool padConnec
   paragraph("Makes the pad rumble when something happens in the game: a tiny tap for each wafer, a short tick for a power pill, a thump for a ghost eaten and a long rumble when Pac-Man is "
             "caught. Light is gentle, Heavy is firm. It takes effect at once and is remembered.");
   out.push_back("");
-  paragraph("The light bar of a DualShock 4 or a DualSense is always on and follows the game: yellow, blue while the ghosts are scared (flashing white when they are about to "
-            "recover), a white flash when a ghost is eaten and red when Pac-Man is caught.");
+  paragraph("The light bar of a DualShock 4 or a DualSense follows the game when it is On (the default): yellow, blue while the ghosts are scared (flashing white when they are about to "
+            "recover), a white flash when a ghost is eaten and red when Pac-Man is caught. Off puts the light out.");
   out.push_back("");
   paragraph(padConnected ? "A pad is connected. A pad without motors simply ignores the rumble."
                          : "No pad is connected now: this works as soon as one is plugged in.");

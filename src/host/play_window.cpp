@@ -208,7 +208,7 @@ double playWindow(SDL_Window* window, SDL_Renderer*& renderer, const std::string
   auto openMenu = [&]() {
     keyboard.releaseAll();  // no direction may stay held while the game is stopped
     menuSession.open(keyboard.input(), menu::Session::Window{screen.backgroundKind, rate, counterOn, emulator.smoothAvailable(), screen.crt, hdrWanted, hdrPercent, screenState.hdrOn,
-                                                                       volumePercent, soundMuted, keyboard.scheme(), pads.family(), pads.count() > 0, padFeedback.rumble(), achievementDriver.progress(), statsDriver.totals(), autoPauseOn});
+                                                                       volumePercent, soundMuted, keyboard.scheme(), pads.family(), pads.count() > 0, padFeedback.rumble(), padFeedback.lightBar(), achievementDriver.progress(), statsDriver.totals(), autoPauseOn});
     menuOpenedAtFrame = framesNow();
     ++menuOpens;
   };
@@ -228,6 +228,7 @@ double playWindow(SDL_Window* window, SDL_Renderer*& renderer, const std::string
       if(c.hdrStrength != hdrPercent) { hdrPercent = c.hdrStrength; remember("hdr_highlights", std::to_string(hdrPercent)); updateSmoothWanted(); }
       if(c.frameRate != rate) { rate = c.frameRate; updateSmoothWanted(); applyVSync(); remember("frame_rate", framerate::settingName(rate)); }
       if(c.rumble != padFeedback.rumble()) { padFeedback.set(c.rumble); remember("rumble", feedback::rumbleSettingName(c.rumble)); }
+      if(c.lightBar != padFeedback.lightBar()) { padFeedback.setLightBar(c.lightBar); remember("light_bar", c.lightBar ? "on" : "off"); }
       if(c.keyboard != keyboard.scheme()) { keyboard.setScheme(c.keyboard); remember("keyboard", controls::schemeSettingName(c.keyboard)); }
       if(c.volume != volumePercent || c.muted != soundMuted) {
         volumePercent = c.volume; soundMuted = c.muted; audio.setVolume(volumePercent, soundMuted);

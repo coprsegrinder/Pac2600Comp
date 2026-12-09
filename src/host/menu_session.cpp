@@ -26,6 +26,7 @@ void Session::open(const controls::Input& switches, const Window& window)
   now.pad = window.pad;
   now.padConnected = window.padConnected;
   now.rumble = window.rumble;
+  now.lightBar = window.lightBar;
   now.progress = window.progress;
   now.totals = window.totals;
   now.autoPause = window.autoPause;

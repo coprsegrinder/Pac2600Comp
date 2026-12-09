@@ -56,7 +56,7 @@ const std::vector<Item>& Menu::items()
 
 const std::vector<Item>& Menu::controlItems()
 {
-  static const std::vector<Item> all = {Item::KeyboardKeys, Item::RumbleMotors, Item::AutoPause, Item::Back};
+  static const std::vector<Item> all = {Item::KeyboardKeys, Item::RumbleMotors, Item::LightBar, Item::AutoPause, Item::Back};
   return all;
 }
 
@@ -155,6 +155,7 @@ Result Menu::press(Key key)
     case Item::Stat: return Result::None;
     case Item::KeyboardKeys: choice_.keyboard = controls::nextScheme(choice_.keyboard, step); return Result::None;
     case Item::RumbleMotors: choice_.rumble = feedback::nextRumble(choice_.rumble, step); return Result::None;
+    case Item::LightBar: choice_.lightBar = !choice_.lightBar; return Result::None;
     case Item::AutoPause: choice_.autoPause = !choice_.autoPause; return Result::None;
     case Item::Volume:   // a slider in steps of 5, like the HDR highlights: Left and Right stop at the ends, Enter goes round
       if(key == Key::Enter) choice_.volume = (choice_.volume + 5) % 105;
@@ -250,7 +251,8 @@ std::vector<std::string> Menu::rows() const
       case Item::SoundOptions: std::snprintf(text, sizeof text, "Sound options..."); break;
       case Item::ControlOptions: std::snprintf(text, sizeof text, "Control options..."); break;
       case Item::KeyboardKeys: std::snprintf(text, sizeof text, "Keyboard:  < %s >", controls::schemeTitle(choice_.keyboard)); break;
-      case Item::RumbleMotors: std::snprintf(text, sizeof text, "Rumble:    < %s >", feedback::rumbleTitle(choice_.rumble)); break;
+      case Item::RumbleMotors: std::snprintf(text, sizeof text, "Vibration: < %s >", feedback::rumbleTitle(choice_.rumble)); break;
+      case Item::LightBar: std::snprintf(text, sizeof text, "Light bar:  < %s >", choice_.lightBar ? "On" : "Off"); break;
       case Item::AutoPause: std::snprintf(text, sizeof text, "Auto-pause: < %s >", choice_.autoPause ? "On" : "Off"); break;
       case Item::TvType: std::snprintf(text, sizeof text, "TV type:      < %s >", choice_.blackWhite ? "Black & white" : "Colour"); break;
       case Item::GameOptions: std::snprintf(text, sizeof text, "Game options..."); break;
@@ -343,6 +345,7 @@ std::vector<std::string> Menu::explanation(int width) const
       break;
     case Item::ControlOptions:
     case Item::RumbleMotors:
+    case Item::LightBar:
       appendFeedbackText(out, width, choice_.padConnected);
       break;
     case Item::AutoPause: appendAutoPauseText(out, width); break;

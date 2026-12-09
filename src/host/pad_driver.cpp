@@ -22,7 +22,7 @@ controls::PadState PadDriver::update(Pads& pads, controls::Keyboard& keyboard, c
   return held_ ? controls::PadState{} : now;
 }
 
-FeedbackDriver::FeedbackDriver(const std::string& settingsFile) : rumble_(feedback::rumbleFromSetting(settings::get(settingsFile, "rumble"))) {}
+FeedbackDriver::FeedbackDriver(const std::string& settingsFile) : rumble_(feedback::rumbleFromSetting(settings::get(settingsFile, "rumble"))), lightBar_(settings::get(settingsFile, "light_bar") != "off") {}
 
 void FeedbackDriver::update(Pads& pads, feedback::Hub& hub)
 {
@@ -30,7 +30,7 @@ void FeedbackDriver::update(Pads& pads, feedback::Hub& hub)
     const feedback::Pulse p = feedback::pulseFor(events, rumble_);
     pads.rumble(p.low, p.high, p.ms);
   }
-  pads.setLight(hub.light());   // sent only when it changed, and only to a PlayStation pad
+  pads.setLight(lightBar_ ? hub.light() : background::Rgb{0, 0, 0});   // sent only when it changed, and only to a PlayStation pad; Off puts the light out
 }
 
 }  // namespace host

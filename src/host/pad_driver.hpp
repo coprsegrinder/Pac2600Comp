@@ -25,10 +25,13 @@ class FeedbackDriver {
   explicit FeedbackDriver(const std::string& settingsFile);
   feedback::Rumble rumble() const { return rumble_; }
   void set(feedback::Rumble rumble) { rumble_ = rumble; }
+  bool lightBar() const { return lightBar_; }   // On (the default): the light bar follows the game; Off: it is put out
+  void setLightBar(bool on) { lightBar_ = on; }
   void update(Pads& pads, feedback::Hub& hub);   // once each time round the window loop
 
  private:
   feedback::Rumble rumble_ = feedback::Rumble::Off;
+  bool lightBar_ = true;
 };
 
 class PadDriver {

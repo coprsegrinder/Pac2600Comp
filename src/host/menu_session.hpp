@@ -34,6 +34,7 @@ class Session {
     controls::PadFamily pad = controls::PadFamily::PlayStation;   // Stage I14
     bool padConnected = false;
     feedback::Rumble rumble = feedback::Rumble::Off;   // Stage I15
+    bool lightBar = true;
     achievements::Progress progress;                   // Stage I20
     stats::Totals totals;                              // Stage I21
     bool autoPause = false;

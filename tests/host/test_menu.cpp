@@ -198,7 +198,7 @@ int main()
   m.press(Key::Down);
   expect(m.cursor() == Item::ControlOptions && m.press(Key::Right) == Result::None && m.page() == Page::Main, "Control options follows Sound options; Right does not open it (Stage I13)");
   expect(m.press(Key::Enter) == Result::None && m.page() == Page::Controls && m.cursor() == Item::KeyboardKeys, "Enter opens the Control options page on the keyboard row");
-  expect(m.rows().size() == 4 && Menu::controlItems().size() == 4, "the page has the keyboard row, the rumble row (Stage I15), the auto-pause row and Back");
+  expect(m.rows().size() == 5 && Menu::controlItems().size() == 5, "the page has the keyboard row, the vibration row (Stage I15), the light bar row, the auto-pause row and Back");
   expect(m.choice().keyboard == controls::Scheme::Both, "both sets of keys at the start (as it always was)");
   m.press(Key::Right);
   expect(m.choice().keyboard == controls::Scheme::Arrows, "Right: the arrow keys only");
@@ -216,7 +216,7 @@ int main()
   expect(keysShown && !rowShown, "the explanation lists the keys of the choice (W A S D, not the arrows)");
   for(const std::string& r : m.rows()) if(r.find("Keyboard:") != std::string::npos) rowShown = r.find("W A S D") != std::string::npos;
   expect(rowShown, "the row names the choice");
-  // Stage I15: the rumble row (the light bar is not a choice: it is always on).
+  // Stage I15: the vibration row; then the light bar row (On or Off, On to begin with).
   m.press(Key::Down);
   expect(m.cursor() == Item::RumbleMotors && m.choice().rumble == feedback::Rumble::Off, "second row: the rumble, off to begin with");
   m.press(Key::Right);
@@ -226,7 +226,13 @@ int main()
   m.press(Key::Right);
   expect(m.choice().rumble == feedback::Rumble::Off, "and round to off");
   m.press(Key::Down);
-  expect(m.cursor() == Item::AutoPause && !m.choice().autoPause, "third row: auto-pause, off to begin with");
+  expect(m.cursor() == Item::LightBar && m.choice().lightBar, "third row: the light bar, on to begin with");
+  m.press(Key::Right);
+  expect(!m.choice().lightBar, "Right: off");
+  m.press(Key::Enter);
+  expect(m.choice().lightBar, "Enter: on again");
+  m.press(Key::Down);
+  expect(m.cursor() == Item::AutoPause && !m.choice().autoPause, "fourth row: auto-pause, off to begin with");
   m.press(Key::Right);
   expect(m.choice().autoPause, "Right: on");
   m.press(Key::Enter);

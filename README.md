@@ -14,7 +14,7 @@ Everything beyond that is **optional**, and none of it changes what the game doe
 
 - smoother motion at 75, 120, 144 pictures a second or unlocked (the original look is the default, 60);
 - HDR highlights, CRT filters (CRT-Lottes, CRT-Geom, GDV NTSC 2600), and backgrounds around the picture;
-- game pads (DualShock 4, DualSense, Xbox) with light bar and rumble;
+- game pads (DualShock 4, DualSense, Xbox) with a light bar (On or Off) and vibration (Off, Light or Heavy);
 - a menu, volume and mute, achievements and statistics, two players taking turns on one set of controls;
 - recording a game and playing it back exactly.
 
@@ -89,7 +89,7 @@ The pad layouts are shown in the game too (F1, and the menu's Control options). 
 
 ## The menu (Esc)
 
-Resume; New game; **Game options** (game 1 to 8, one or two players, the two difficulty switches, frame rate, frame counter); **Graphics options** (background, TV type, CRT filter, HDR); **Sound options** (volume, mute); **Control options** (which keys steer, rumble); **Achievements** (the 14 of the RetroAchievements set, worked out offline); **Statistics** (games, time, high score and more, kept between runs); Quit. Each row explains itself in the menu.
+Resume; New game; **Game options** (game 1 to 8, one or two players, the two difficulty switches, frame rate, frame counter); **Graphics options** (background, TV type, CRT filter, HDR); **Sound options** (volume, mute); **Control options** (which keys steer, vibration, light bar); **Achievements** (the 14 of the RetroAchievements set, worked out offline); **Statistics** (games, time, high score and more, kept between runs); Quit. Each row explains itself in the menu.
 
 ## Recording a game
 
