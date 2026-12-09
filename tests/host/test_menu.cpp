@@ -233,7 +233,40 @@ int main()
   expect(!m.choice().autoPause, "Enter: off again");
   m.press(Key::Down);
   expect(m.cursor() == Item::Back && m.press(Key::Enter) == Result::None && m.page() == Page::Main && m.cursor() == Item::ControlOptions, "Back returns to the main page, on Control options");
-  m.press(Key::Down); m.press(Key::Down); m.press(Key::Down);   // past the Achievements and Statistics rows (Stages I20 and I21) to Quit
+  m.press(Key::Down); m.press(Key::Down); m.press(Key::Down);   // past the Achievements and Statistics rows (Stages I20 and I21) to Restore the standard settings
+  expect(m.cursor() == Item::ResetDefaults, "the Restore row follows Statistics");
+  {   // Restore the standard settings: the first Enter asks, the second does it, any other key takes the question back
+    menu::Choice changed = start;
+    changed.game = 6; changed.twoPlayers = true; changed.leftA = true; changed.rightA = true; changed.blackWhite = true;
+    changed.background = background::next(background::Kind::Black, 1); changed.frameRate = framerate::Rate::Fps144; changed.frameCounter = true;
+    changed.crt = crt::next(crt::Filter::Off, 1); changed.hdr = false; changed.hdrStrength = 80; changed.volume = 35; changed.muted = true;
+    changed.keyboard = controls::Scheme::Arrows; changed.rumble = feedback::Rumble::Heavy; changed.autoPause = true;
+    changed.padConnected = true; changed.hdrWindows = true; changed.progress.unlocked = 1; changed.totals.games = 3;
+    Menu r;
+    r.open(changed);
+    while(r.cursor() != Item::ResetDefaults) r.press(Key::Down);
+    expect(r.rows()[static_cast<std::size_t>(r.cursorIndex())].find("Restore the standard settings") != std::string::npos, "the row offers to restore");
+    r.press(Key::Right);
+    expect(r.choice().volume == 35, "Right on the row does nothing");
+    expect(r.press(Key::Enter) == Result::None && r.choice().volume == 35 && r.choice().muted, "the first Enter changes nothing");
+    expect(r.rows()[static_cast<std::size_t>(r.cursorIndex())].find("Press Enter again") != std::string::npos, "the first Enter asks to press it again");
+    r.press(Key::Down); r.press(Key::Up);
+    r.press(Key::Enter);
+    expect(r.choice().volume == 35 && r.rows()[static_cast<std::size_t>(r.cursorIndex())].find("Press Enter again") != std::string::npos && r.choice().muted, "moving away took the question back, the next Enter asks again");
+    expect(r.press(Key::Enter) == Result::None && r.isOpen() && r.page() == Page::Main, "the second Enter restores and stays in the menu");
+    const Choice& c = r.choice();
+    expect(c.game == 1 && !c.twoPlayers && !c.leftA && !c.rightA && !c.blackWhite, "the game, the players and the switches are back");
+    expect(c.background == background::Kind::Black && c.frameRate == framerate::Rate::Fps60 && !c.frameCounter && c.crt == crt::Filter::Off, "the picture choices are back");
+    expect(c.hdr && c.hdrStrength == 50 && c.volume == 100 && !c.muted && c.keyboard == controls::Scheme::Both && c.rumble == feedback::Rumble::Off && !c.autoPause, "HDR, sound and controls are back");
+    expect(c.padConnected && c.hdrWindows && c.progress.has(0) && c.totals.games == 3, "what the menu only shows is kept");
+    expect(r.rows()[static_cast<std::size_t>(r.cursorIndex())].find("Restore the standard settings") != std::string::npos, "the row is ready to be asked again");
+    changed.smoothAvailable = false; changed.frameRate = framerate::Rate::Fps60;
+    r.open(changed);
+    while(r.cursor() != Item::ResetDefaults) r.press(Key::Down);
+    r.press(Key::Enter); r.press(Key::Enter);
+    expect(r.choice().frameRate == framerate::Rate::Fps60, "without smooth motion the standard rate is still 60");
+  }
+  m.press(Key::Down);
   expect(m.cursor() == Item::Quit && m.press(Key::Right) == Result::None, "Right on Quit does nothing");
   expect(m.press(Key::Enter) == Result::Quit && !m.isOpen(), "Enter on Quit quits and closes");
   m.open(start);

@@ -50,7 +50,7 @@ std::vector<std::string> wrap(const std::string& text, int width)
 
 const std::vector<Item>& Menu::items()
 {
-  static const std::vector<Item> all = {Item::Resume, Item::NewGame, Item::GameOptions, Item::Graphics, Item::SoundOptions, Item::ControlOptions, Item::Achievements, Item::Statistics, Item::Quit};
+  static const std::vector<Item> all = {Item::Resume, Item::NewGame, Item::GameOptions, Item::Graphics, Item::SoundOptions, Item::ControlOptions, Item::Achievements, Item::Statistics, Item::ResetDefaults, Item::Quit};
   return all;
 }
 
@@ -127,6 +127,8 @@ Result Menu::press(Key key)
   if(!open_) return Result::None;
   const int count = static_cast<int>(shown().size());
   if(previewing_) { previewing_ = false; return Result::None; }  // any key brings the menu back
+  const bool resetWasAsked = resetAsked_;
+  resetAsked_ = false;   // any other key takes the question back
   if(key == Key::Escape && page_ != Page::Main) { leaveSubPage(); return Result::None; }
   if(key == Key::Escape) { open_ = false; return Result::Resume; }
   if(key == Key::Up) { cursor_ = (cursor_ + count - 1) % count; return Result::None; }
@@ -170,11 +172,31 @@ Result Menu::press(Key key)
       if(key == Key::Enter) choice_.hdrStrength = (choice_.hdrStrength + 5) % 105;
       else choice_.hdrStrength = std::clamp(choice_.hdrStrength + 5 * step, 0, 100);
       return Result::None;
+    case Item::ResetDefaults:
+      if(key != Key::Enter) return Result::None;
+      if(!resetWasAsked) { resetAsked_ = true; return Result::None; }   // the first Enter asks; the second does it
+      restoreDefaults();
+      return Result::None;
     case Item::Resume: if(key == Key::Enter) { open_ = false; return Result::Resume; } return Result::None;
     case Item::NewGame: if(key == Key::Enter) { open_ = false; return Result::StartGame; } return Result::None;
     case Item::Quit: if(key == Key::Enter) { open_ = false; return Result::Quit; } return Result::None;
   }
   return Result::None;
+}
+
+// Every choice the menu offers goes back to what a first start has (the game, one player, both difficulties B, colour; the picture, sound and controls as shipped).
+// What the menu only shows (the achievements, the totals, the facts about this PC) stays as it is.
+void Menu::restoreDefaults()
+{
+  const Choice keep = choice_;
+  choice_ = Choice{};
+  choice_.smoothAvailable = keep.smoothAvailable;
+  choice_.hdrWindows = keep.hdrWindows;
+  choice_.pad = keep.pad;
+  choice_.padConnected = keep.padConnected;
+  choice_.progress = keep.progress;
+  choice_.totals = keep.totals;
+  if(!choice_.smoothAvailable && framerate::smooth(choice_.frameRate)) choice_.frameRate = framerate::Rate::Fps60;
 }
 
 void Menu::leaveSubPage()
@@ -224,6 +246,7 @@ std::vector<std::string> Menu::rows() const
       case Item::TvType: std::snprintf(text, sizeof text, "TV type:      < %s >", choice_.blackWhite ? "Black & white" : "Colour"); break;
       case Item::GameOptions: std::snprintf(text, sizeof text, "Game options..."); break;
       case Item::Graphics: std::snprintf(text, sizeof text, "Graphics options..."); break;
+      case Item::ResetDefaults: std::snprintf(text, sizeof text, "%s", resetAsked_ ? "Press Enter again to restore the standard settings" : "Restore the standard settings"); break;
       case Item::Quit: std::snprintf(text, sizeof text, "Quit the program"); break;
       case Item::Background: std::snprintf(text, sizeof text, "Background:   < %s >", background::title(choice_.background)); break;
       case Item::Preview: std::snprintf(text, sizeof text, "Hide this menu to look at the background"); break;
@@ -331,6 +354,11 @@ std::vector<std::string> Menu::explanation(int width) const
       break;
     case Item::Graphics:
       paragraph("How the picture looks: what fills the space around it, and the TV type (colour or black and white). Enter opens the page.");
+      break;
+    case Item::ResetDefaults:
+      paragraph("Puts every choice in this menu back to what the program had at its first start: game 1 for one player, both difficulty switches B, colour, "
+                "the standard picture, sound and controls. Press Enter twice; any other key takes the question back. Your achievements and statistics are not touched. "
+                "It takes effect at once.");
       break;
     case Item::Quit:
       paragraph("Close the program. (The window's close button does the same.)");
