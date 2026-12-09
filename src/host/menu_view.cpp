@@ -38,15 +38,26 @@ static std::string pageTitle(const menu::Menu& menu)
 // Where the menu box is: the same numbers draw it and find the row under the pointer (C7).
 struct BoxLayout { float charSize, lineH, scale, boxW, boxH, x0, y0; };
 
+// How many lines the longest explanation of the page takes (the marked row of a copy is moved over every row). The box is as high as that for every row, so that
+// the rows stay where they are while the mark moves: with the mouse a box that grew and shrank moved the row away from under the pointer.
+static std::size_t longestExplanation(const menu::Menu& menu)
+{
+  menu::Menu probe = menu;
+  std::size_t longest = 0;
+  for(int row = 0; row < static_cast<int>(menu.rows().size()); ++row)
+    if(probe.pointerMove(row)) longest = std::max(longest, probe.explanation(kTextColumns).size());
+  return std::max(longest, menu.explanation(kTextColumns).size());
+}
+
 static BoxLayout boxLayout(SDL_Renderer* renderer, const menu::Menu& menu)
 {
   const std::vector<std::string> rows = menu.rows();
-  const std::vector<std::string> words = menu.explanation(kTextColumns);
+  const std::size_t wordLines = longestExplanation(menu);
   BoxLayout l{};
   l.charSize = static_cast<float>(SDL_DEBUG_TEXT_FONT_CHARACTER_SIZE);
   l.lineH = l.charSize * 1.4f;  // a little air between the lines
   const float columns = kTextColumns + 4;
-  const float lines = static_cast<float>(rows.size() + words.size() + 8);  // title, gaps, keys
+  const float lines = static_cast<float>(rows.size() + wordLines + 8);  // title, gaps, keys
   int w = 0, h = 0;
   SDL_GetRenderOutputSize(renderer, &w, &h);
   l.scale = std::max(1.0f, std::floor(static_cast<float>(h) / 480.0f));
@@ -100,6 +111,12 @@ std::string menuRowHitsProblem()
         const int got = menuRowAt(renderer, menu, x, y, &right);
         if(got != row || right != (half == 1)) problem = "page " + std::to_string(page) + ", row " + std::to_string(row) + (half ? " right" : " left") + " half: got row " + std::to_string(got);
       }
+    }
+    for(int row = 0; row < count && problem.empty(); ++row) {   // the box does not move or change its size while the mark moves over the rows
+      menu::Menu moved = menu;
+      moved.pointerMove(row);
+      const BoxLayout m = boxLayout(renderer, moved);
+      if(m.y0 != l.y0 || m.boxH != l.boxH || m.scale != l.scale) problem = "page " + std::to_string(page) + ": the box changes when the mark is on row " + std::to_string(row);
     }
     bool right = false;
     const float cx = (l.x0 + l.boxW / 2) * l.scale;
