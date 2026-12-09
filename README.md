@@ -32,7 +32,7 @@ One of the CRT filters (CRT-Lottes, chosen in the menu under Graphics options), 
 |---|---|
 | ![The maze with the CRT filter off: sharp square pixels](docs/images/crt-off.png) | ![The same maze through the CRT-Lottes filter: curved glass, scan lines and glow](docs/images/crt-lottes.png) |
 
-The menu (Esc) pauses the game and explains every row. Its Game options page (game 1 to 8, players, difficulty switches, frame rate) and its Graphics options page (background, TV type, CRT filter, HDR):
+The menu (Esc) pauses the game. Its Game options page (game 1 to 8, players, difficulty switches, frame rate) and its Graphics options page (background, TV type, CRT filter, HDR):
 
 ![The Esc menu on its Game options page, with the table of the eight games](docs/images/menu-game-options.png)
 

@@ -38,6 +38,18 @@ static std::string pageTitle(const menu::Menu& menu)
 // Where the menu box is: the same numbers draw it and find the row under the pointer (C7).
 struct BoxLayout { float charSize, lineH, scale, boxW, boxH, x0, y0; };
 
+// The text under the rows. The pages that only choose things have none (the rows say what they do). Text is kept where it carries what the rows cannot: the
+// bindings of the device on the Controls and Change bindings pages, the description and progress of the marked achievement, the totals of the Statistics page.
+static std::vector<std::string> shownText(const menu::Menu& menu)
+{
+  switch(menu.page()) {
+    case menu::Page::Controls: case menu::Page::Keys: break;
+    case menu::Page::Achievements: case menu::Page::Statistics: if(menu.cursor() == menu::Item::Back) return {}; break;
+    default: return {};
+  }
+  return menu.explanation(kTextColumns);
+}
+
 // How many lines the longest explanation of the page takes (the marked row of a copy is moved over every row). The box is as high as that for every row, so that
 // the rows stay where they are while the mark moves: with the mouse a box that grew and shrank moved the row away from under the pointer.
 static std::size_t longestExplanation(const menu::Menu& menu)
@@ -45,8 +57,14 @@ static std::size_t longestExplanation(const menu::Menu& menu)
   menu::Menu probe = menu;
   std::size_t longest = 0;
   for(int row = 0; row < static_cast<int>(menu.rows().size()); ++row)
-    if(probe.pointerMove(row)) longest = std::max(longest, probe.explanation(kTextColumns).size());
-  return std::max(longest, menu.explanation(kTextColumns).size());
+    if(probe.pointerMove(row)) longest = std::max(longest, shownText(probe).size());
+  return std::max(longest, shownText(menu).size());
+}
+
+// The keys line at the bottom of the box.
+static const char* keysHint(const menu::Menu& menu)
+{
+  return menu.page() != menu::Page::Main ? "UP/DOWN CHOOSE   LEFT/RIGHT CHANGE   ENTER DO   ESC BACK" : "UP/DOWN CHOOSE   LEFT/RIGHT CHANGE   ENTER DO   ESC RESUME";
 }
 
 static BoxLayout boxLayout(SDL_Renderer* renderer, const menu::Menu& menu)
@@ -56,7 +74,10 @@ static BoxLayout boxLayout(SDL_Renderer* renderer, const menu::Menu& menu)
   BoxLayout l{};
   l.charSize = static_cast<float>(SDL_DEBUG_TEXT_FONT_CHARACTER_SIZE);
   l.lineH = l.charSize * 1.4f;  // a little air between the lines
-  const float columns = kTextColumns + 4;
+  std::size_t widest = std::strlen(keysHint(menu));   // as wide as the longest row, the keys line, or (where there is text under the rows) the text
+  for(const std::string& row : rows) widest = std::max(widest, row.size());
+  if(wordLines > 0) widest = std::max(widest, static_cast<std::size_t>(kTextColumns));
+  const float columns = static_cast<float>(widest) + 4;
   const float lines = static_cast<float>(rows.size() + wordLines + 8);  // title, gaps, keys
   int w = 0, h = 0;
   SDL_GetRenderOutputSize(renderer, &w, &h);
@@ -158,7 +179,7 @@ void drawMenu(SDL_Renderer* renderer, const menu::Menu& menu)
   }
   const bool graphicsPage = menu.page() == menu::Page::Graphics;
   const std::vector<std::string> rows = menu.rows();
-  const std::vector<std::string> words = menu.explanation(kTextColumns);
+  const std::vector<std::string> words = shownText(menu);
   const BoxLayout lay = boxLayout(renderer, menu);
   const float charSize = lay.charSize, lineH = lay.lineH, scale = lay.scale, boxW = lay.boxW, boxH = lay.boxH, x0 = lay.x0, y0 = lay.y0;
   int w = 0, h = 0;
@@ -185,7 +206,7 @@ void drawMenu(SDL_Renderer* renderer, const menu::Menu& menu)
   for(const std::string& line : words) { drawSymbolText(renderer, x, y, line); y += lineH; }
   SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
   y = y0 + boxH - 2 * lineH;
-  SDL_RenderDebugText(renderer, x, y, menu.page() != menu::Page::Main ? "UP/DOWN CHOOSE   LEFT/RIGHT CHANGE   ENTER DO   ESC BACK" : "UP/DOWN CHOOSE   LEFT/RIGHT CHANGE   ENTER DO   ESC RESUME");
+  SDL_RenderDebugText(renderer, x, y, keysHint(menu));
   SDL_SetRenderScale(renderer, 1.0f, 1.0f);
   SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
 }
