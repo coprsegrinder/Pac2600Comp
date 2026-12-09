@@ -94,10 +94,12 @@ std::string scenario(const std::string& name, const std::vector<std::uint8_t>& r
   if(chosen.game != game || chosen.twoPlayers != twoPlayers || chosen.leftA != leftA || chosen.blackWhite != blackWhite) return "the keys did not give the choice wanted";
   if(run.session.key(Key::Enter) != menu::Result::None || run.session.menu().page() != menu::Page::ConfirmNewGame) return "Enter on New game did not ask first";
   run.session.key(Key::Down);                                   // the question starts on No: Yes is one down
-  if(run.session.key(Key::Enter) != menu::Result::StartGame || run.session.isOpen()) return "Yes on New game did not start a game";
+  if(run.session.key(Key::Enter) != menu::Result::NewGame || run.session.isOpen()) return "Yes on New game did not switch the console off and on";
 
-  const int presses = menu::pressesNeeded(run.ram(0x84), game, twoPlayers);
-  run.idle(menu::GameStarter::framesFor(presses) + 3);
+  // As the window does: the console is switched off and on, the Select presses choose the game on the attract screen, and the player presses Reset (F3) to play it.
+  run.idle(menu::GameStarter::framesFor(menu::pressesNeeded(6, game, twoPlayers)) + 3);
+  if(run.ram(0x82) == 0) return "the game was in play before Reset was pressed (the attract screen was expected)";
+  { controls::Input go = run.keyboard.input(); go.reset = true; for(int i = 0; i < 10; ++i) run.frame(go); run.idle(5); }
 
   char text[160];
   const int expectedByte = 2 + (4 + 2 * (game - 1) + (twoPlayers ? 1 : 0)) % 16;
@@ -161,8 +163,9 @@ std::string turnsScenario(const std::string& name, const std::vector<std::uint8_
   run.session.key(Key::Down); run.session.key(Key::Right);  // Players
   run.session.key(Key::Escape); run.session.key(Key::Up);  // back to the main page, up to New game
   run.session.key(Key::Enter); run.session.key(Key::Down);  // New game asks first: Yes
-  if(!run.session.menu().choice().twoPlayers || run.session.key(Key::Enter) != menu::Result::StartGame) return "the menu did not start a two-player game";
-  run.idle(menu::GameStarter::framesFor(menu::pressesNeeded(run.ram(0x84), 1, true)) + 3);
+  if(!run.session.menu().choice().twoPlayers || run.session.key(Key::Enter) != menu::Result::NewGame) return "the menu did not start a two-player game";
+  run.idle(menu::GameStarter::framesFor(menu::pressesNeeded(6, 1, true)) + 3);
+  { controls::Input go = run.keyboard.input(); go.reset = true; for(int i = 0; i < 10; ++i) run.frame(go); run.idle(5); }
   if((run.ram(0xE6) & 0xC0) != 0x40) return "the game is not a two-player game on player 1's turn";
   auto untilMoving = [&](int cap) { int g = 0; while(((run.ram(0xE7) & 0xC0) || run.ram(0x82)) && g++ < cap) run.idle(1); return g < cap; };
   auto walk = [&]() { controls::Input in = run.keyboard.input(); in.left = true; const int x0 = run.ram(0xB1); for(int i = 0; i < 30; ++i) run.frame(in); return run.ram(0xB1) != x0; };

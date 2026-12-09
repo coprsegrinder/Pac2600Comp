@@ -55,6 +55,8 @@ void Emulator::randomisePowerOnRam(std::uint32_t seed)
   }
 }
 
+void Emulator::powerCycle() { activeCore = &impl_->core; impl_->core.create(false); }   // the reference program with Stella inside
+
 void Emulator::runFrame() { impl_->core.runFrame(); }
 
 const std::int16_t* Emulator::audio() const { return impl_->core.getAudioBuffer(); }

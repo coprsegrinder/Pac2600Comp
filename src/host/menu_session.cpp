@@ -39,6 +39,7 @@ void Session::open(const controls::Input& switches, const Window& window)
 Result Session::key(Key key)
 {
   const Result result = menu_.press(key);
+  if(result == Result::NewGame && allowStart_) powerCycle_ = true;
   if(result == Result::StartGame && allowStart_) pendingPresses_ = pressesNeeded(static_cast<std::uint8_t>(gameSelect_.load()), menu_.choice().game, menu_.choice().twoPlayers);
   open_ = menu_.isOpen();
   return result;
@@ -48,6 +49,7 @@ Result Session::key(Key key)
 Result Session::pointerClick(int row, bool rightHalf)
 {
   const Result result = menu_.pointerClick(row, rightHalf);
+  if(result == Result::NewGame && allowStart_) powerCycle_ = true;
   if(result == Result::StartGame && allowStart_) pendingPresses_ = pressesNeeded(static_cast<std::uint8_t>(gameSelect_.load()), menu_.choice().game, menu_.choice().twoPlayers);
   open_ = menu_.isOpen();
   return result;
@@ -58,6 +60,10 @@ void Session::publish(const std::uint8_t* ram) { gameSelect_ = ram[0x84 - 0x80];
 
 void Session::apply(controls::Input& in)
 {
+  if(powerCycle_.exchange(false)) {   // NEW GAME: the power cycle goes into this frame's input; after it the game number is 6 (game 1, one player), the Select presses choose the game (no Reset: the attract screen shows it)
+    in.powerCycle = true;
+    starter_.begin(pressesNeeded(6, menu_.choice().game, menu_.choice().twoPlayers), false);
+  }
   const int presses = pendingPresses_.exchange(-1);
   if(presses >= 0) starter_.begin(presses);
   starter_.apply(in.select, in.reset);

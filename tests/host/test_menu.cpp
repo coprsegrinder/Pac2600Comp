@@ -333,7 +333,7 @@ int main()
   expect(m.press(Key::Enter) == Result::None && m.page() == Page::Main && m.cursor() == Item::NewGame, "No goes back to New game");
   m.press(Key::Enter);
   m.press(Key::Down);
-  expect(m.press(Key::Enter) == Result::StartGame && !m.isOpen() && m.choice().game == 5, "Yes on New game starts, with the choice");
+  expect(m.press(Key::Enter) == Result::NewGame && !m.isOpen() && m.choice().game == 5, "Yes on New game starts, with the choice");
 
   // The rows and the explanations: one marked row, every row has an explanation, none too wide, the facts of the games are in it.
   for(int page = 0; page < 7; ++page) {  // the main page, then Game options, Graphics options, Sound options, Control options, Achievements and Statistics
@@ -436,14 +436,15 @@ int main()
   allowed.key(Key::Escape); allowed.key(Key::Up);  // back, up to New game
   refused.key(Key::Escape); refused.key(Key::Up);
   allowed.key(Key::Enter); allowed.key(Key::Down);   // New game asks first: Yes
-  expect(allowed.key(Key::Enter) == Result::StartGame && !allowed.paused(), "starting closes the menu and lets the game run");
+  expect(allowed.key(Key::Enter) == Result::NewGame && !allowed.paused(), "starting closes the menu and lets the game run");
   refused.key(Key::Enter); refused.key(Key::Down); refused.key(Key::Enter);
-  int selectFrames = 0, resetCount = 0;
-  for(int f = 0; f < 40; ++f) { controls::Input x; allowed.apply(x); selectFrames += x.select; resetCount += x.reset; }
-  expect(selectFrames == 4 && resetCount == 10, "the game thread gets 2 presses of 2 frames and then Reset");
+  int selectFrames = 0, resetCount = 0, cycles = 0;
+  for(int f = 0; f < 40; ++f) { controls::Input x; allowed.apply(x); selectFrames += x.select; resetCount += x.reset; cycles += x.powerCycle; }
+  expect(cycles == 1, "New game asks for one power cycle, in the input of one frame (so a recording has it)");
+  expect(selectFrames == 4 && resetCount == 0, "after the power cycle the game thread gets 2 presses of 2 frames and no Reset (the attract screen shows the game)");
   selectFrames = resetCount = 0;
-  for(int f = 0; f < 40; ++f) { controls::Input x; refused.apply(x); selectFrames += x.select; resetCount += x.reset; }
-  expect(selectFrames == 0 && resetCount == 0, "a refused start (a replay is running) adds no input");
+  for(int f = 0; f < 40; ++f) { controls::Input x; refused.apply(x); selectFrames += x.select; resetCount += x.reset; cycles += x.powerCycle; }
+  expect(selectFrames == 0 && resetCount == 0 && cycles == 1, "a refused start (a replay is running) adds no input");
   allowed.open(in);
   expect(allowed.menu().choice().game == 1, "the menu opens on the game the game number byte says (6 = game 1)");
 

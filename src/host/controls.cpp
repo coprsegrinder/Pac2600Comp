@@ -10,14 +10,14 @@ namespace controls {
 std::uint32_t Input::pack() const
 {
   return (up ? 1u : 0) | (down ? 2u : 0) | (left ? 4u : 0) | (right ? 8u : 0) | (fire ? 16u : 0) | (select ? 32u : 0) | (reset ? 64u : 0)
-         | (leftDifficultyA ? 128u : 0) | (rightDifficultyA ? 256u : 0) | (blackWhite ? 512u : 0);
+         | (leftDifficultyA ? 128u : 0) | (rightDifficultyA ? 256u : 0) | (blackWhite ? 512u : 0) | (powerCycle ? 1024u : 0);
 }
 
 Input Input::unpack(std::uint32_t bits)
 {
   Input i;
   i.up = bits & 1u; i.down = bits & 2u; i.left = bits & 4u; i.right = bits & 8u; i.fire = bits & 16u;
-  i.select = bits & 32u; i.reset = bits & 64u; i.leftDifficultyA = bits & 128u; i.rightDifficultyA = bits & 256u; i.blackWhite = bits & 512u;
+  i.select = bits & 32u; i.reset = bits & 64u; i.leftDifficultyA = bits & 128u; i.rightDifficultyA = bits & 256u; i.blackWhite = bits & 512u; i.powerCycle = bits & 1024u;
   return i;
 }
 

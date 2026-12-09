@@ -20,8 +20,9 @@ struct Input {
   bool select = false, reset = false;
   bool leftDifficultyA = false, rightDifficultyA = false;  // false = B, which is the default for this game (docs\CONTROLS.md)
   bool blackWhite = false;                                 // the Colour / B&W switch: false = Colour (the default)
+  bool powerCycle = false;                                 // NEW GAME: the console is switched off and on before this frame (recorded like any input, so a replay does the same)
 
-  std::uint32_t pack() const;                   // all ten switches in one number, to pass between threads
+  std::uint32_t pack() const;                   // all ten switches and the power cycle in one number, to pass between threads
   static Input unpack(std::uint32_t bits);
   bool operator==(const Input& o) const { return pack() == o.pack(); }
 };

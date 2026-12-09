@@ -42,6 +42,7 @@ public:
   // Only before the first runFrame (Stella's libretro wrapper otherwise starts it with zeros). Same seed = same bytes.
   void randomisePowerOnRam(std::uint32_t seed);
 
+  void powerCycle();  // the console switched off and on: the game starts from its first instruction (the attract screen follows); the settings (glow, smooth) stay
   void runFrame();  // one whole TV frame; the console's Reset switch is as last set by setConsoleReset
 
   // Sound made by the last runFrame (Stage D8): 16-bit stereo, left and right interleaved, audioFrames() pairs.

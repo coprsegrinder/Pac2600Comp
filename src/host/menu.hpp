@@ -32,7 +32,8 @@ enum class Item { Resume, NewGame, GameOptions, Graphics, Quit,  // the main pag
                   ResetDefaults,                                   // a row on the main page: opens the "Restore defaults?" page
                   Back };                                          // the last row of every page
 enum class Page { Main, GameOptions, Graphics, Sound, Controls, Keys, Achievements, Statistics, ConfirmQuit, ConfirmRestore, ConfirmNewGame };
-enum class Result { None, Resume, StartGame, Quit, SwapPads };   // SwapPads: exchange the pads of player 1 and player 2 (done by the window)
+enum class Result { None, Resume, StartGame, NewGame, Quit, SwapPads };   // NewGame: the console is switched off and on (the attract screen; the game options are chosen with Select there)
+//   // SwapPads: exchange the pads of player 1 and player 2 (done by the window)
 
 inline constexpr int kGames = 8;  // the console's Game Select offers 8 games, each for one or two players (docs\F17_STATES.md)
 
@@ -137,13 +138,14 @@ class Menu {
 class GameStarter {
  public:
   static constexpr int kSelectFrames = 2, kGapFrames = 3, kWaitFrames = 5, kResetFrames = 10;
-  void begin(int presses);
+  void begin(int presses, bool pressReset = true);   // pressReset false: only the Select presses (the attract screen shows the chosen game)
   bool active() const { return step_ >= 0; }
   void apply(bool& select, bool& reset);
   static int framesFor(int presses) { return presses * (kSelectFrames + kGapFrames) + kWaitFrames + kResetFrames; }
 
  private:
   int presses_ = 0, step_ = -1;
+  bool pressReset_ = true;
 };
 
 }  // namespace menu

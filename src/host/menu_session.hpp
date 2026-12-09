@@ -55,7 +55,7 @@ class Session {
  private:
   Menu menu_;
   bool allowStart_;
-  std::atomic<bool> open_{false};
+  std::atomic<bool> open_{false}, powerCycle_{false};
   std::atomic<int> gameSelect_{6}, pendingPresses_{-1};
   GameStarter starter_;
 };

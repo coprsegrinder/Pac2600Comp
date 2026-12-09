@@ -176,6 +176,15 @@ std::uint8_t Emulator::consoleSwitches() const
   return v;
 }
 
+void Emulator::powerCycle()
+{
+  impl_->game = std::make_unique<game::Game>();
+  impl_->game->setPicture(&impl_->renderer);
+  impl_->game->trackObjects(impl_->smooth);
+  impl_->snapshot.reset();
+  impl_->picture = nullptr;
+}
+
 void Emulator::setSoftBlend(bool on) { impl_->softBlend = on; }
 
 // Smooth motion (Stage I9.4). Switched on between frames: the two extra layers start as copies of the game's own, which has the places of the bonus item that

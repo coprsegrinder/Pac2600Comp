@@ -248,7 +248,7 @@ Result Menu::press(Key key)
     case Item::Resume: if(key == Key::Enter) { open_ = false; return Result::Resume; } return Result::None;
     case Item::NewGame: if(key == Key::Enter) { page_ = Page::ConfirmNewGame; cursor_ = 0; } return Result::None;   // "New game?", on No
     case Item::NewGameNo: if(key == Key::Enter) leaveSubPage(); return Result::None;
-    case Item::NewGameYes: if(key == Key::Enter) { open_ = false; return Result::StartGame; } return Result::None;
+    case Item::NewGameYes: if(key == Key::Enter) { open_ = false; return Result::NewGame; } return Result::None;
     case Item::Quit: if(key == Key::Enter) { page_ = Page::ConfirmQuit; cursor_ = 0; } return Result::None;   // "Really quit?", on No
     case Item::QuitNo: if(key == Key::Enter) leaveSubPage(); return Result::None;
     case Item::QuitYes: if(key == Key::Enter) { open_ = false; return Result::Quit; } return Result::None;
@@ -514,9 +514,10 @@ std::vector<std::string> Menu::explanation(int width) const
   return out;
 }
 
-void GameStarter::begin(int presses)
+void GameStarter::begin(int presses, bool pressReset)
 {
   presses_ = std::max(0, presses);
+  pressReset_ = pressReset;
   step_ = 0;
 }
 
@@ -526,7 +527,7 @@ void GameStarter::apply(bool& select, bool& reset)
   if(step_ < 0) return;
   const int pressesEnd = presses_ * (kSelectFrames + kGapFrames);
   if(step_ < pressesEnd) select = (step_ % (kSelectFrames + kGapFrames)) < kSelectFrames;
-  else if(step_ >= pressesEnd + kWaitFrames) reset = true;
+  else if(pressReset_ && step_ >= pressesEnd + kWaitFrames) reset = true;
   if(++step_ >= framesFor(presses_)) step_ = -1;
 }
 

@@ -15,6 +15,10 @@ int twoPlayerTurn(const std::uint8_t* ram) { return (ram[0xE6 - 0x80] & 0x40) ? 
 
 void applyInput(Emulator& emulator, const controls::Input& in, bool extraReset, bool sharedControls)
 {
+  if(in.powerCycle) {   // NEW GAME: the console is switched off and on; the start-up runs unseen (the frames are not shown and make no sound), then the attract screen is running
+    emulator.powerCycle();
+    for(int w = 0; w < 30; ++w) emulator.runFrame();
+  }
   // The fire button stays on the left joystick: the game reads no other, and the game-over restart uses it.
   const bool toRight = sharedControls && playerTwoToPlay(emulator.ram());
   emulator.setJoystick(in.up && !toRight, in.down && !toRight, in.left && !toRight, in.right && !toRight, in.fire);
