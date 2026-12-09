@@ -370,6 +370,15 @@ The owner's words, after Claude Code had asked to confirm "public as it is" with
 - **The five commits that GitHub does not have yet** (J7's final record, J8, J9, J10, J11 preparation) hold the contribution rules, the issue form, the changelog and the version: until the owner pushes them the public page has none of them, although anyone can already open an issue or a pull request.
 - **Reversible:** the visibility can be set back to private on github.com; what was read or copied while it was public cannot be recalled.
 
+### D-035 - Auto-pause, off by default (2026-12-09, feature parity with the other Pac-Man ports)
+
+The owner asked for the same modern features in all the Pac-Man ports.
+
+- **What:** Escape menu, Control options, "Auto-pause" (`auto_pause=on|off` in `settings.ini`): the menu opens when the window loses the focus or a game pad is unplugged. Not while a recording is replayed. The game itself is unchanged.
+- **Default:** off, as the project's rule for extras says. The other ports pause by default.
+- **Tested:** `test_menu` (the row); once, by hand, with a temporary trigger in the window program (both events stop the game when on, neither when off).
+- **Reversible:** Yes.
+
 ## Technical choices made by Claude Code
 
 ### T-D14-2 — Speed and sound pitch follow the real console: 59.9227 Hz (2026-10-25, Stage D14, owner's rule D-004)

@@ -198,7 +198,7 @@ int main()
   m.press(Key::Down);
   expect(m.cursor() == Item::ControlOptions && m.press(Key::Right) == Result::None && m.page() == Page::Main, "Control options follows Sound options; Right does not open it (Stage I13)");
   expect(m.press(Key::Enter) == Result::None && m.page() == Page::Controls && m.cursor() == Item::KeyboardKeys, "Enter opens the Control options page on the keyboard row");
-  expect(m.rows().size() == 3 && Menu::controlItems().size() == 3, "the page has the keyboard row, the rumble row (Stage I15) and Back");
+  expect(m.rows().size() == 4 && Menu::controlItems().size() == 4, "the page has the keyboard row, the rumble row (Stage I15), the auto-pause row and Back");
   expect(m.choice().keyboard == controls::Scheme::Both, "both sets of keys at the start (as it always was)");
   m.press(Key::Right);
   expect(m.choice().keyboard == controls::Scheme::Arrows, "Right: the arrow keys only");
@@ -225,6 +225,12 @@ int main()
   expect(m.choice().rumble == feedback::Rumble::Strong, "Enter moves it on: strong");
   m.press(Key::Right);
   expect(m.choice().rumble == feedback::Rumble::Off, "and round to off");
+  m.press(Key::Down);
+  expect(m.cursor() == Item::AutoPause && !m.choice().autoPause, "third row: auto-pause, off to begin with");
+  m.press(Key::Right);
+  expect(m.choice().autoPause, "Right: on");
+  m.press(Key::Enter);
+  expect(!m.choice().autoPause, "Enter: off again");
   m.press(Key::Down);
   expect(m.cursor() == Item::Back && m.press(Key::Enter) == Result::None && m.page() == Page::Main && m.cursor() == Item::ControlOptions, "Back returns to the main page, on Control options");
   m.press(Key::Down); m.press(Key::Down); m.press(Key::Down);   // past the Achievements and Statistics rows (Stages I20 and I21) to Quit

@@ -56,7 +56,7 @@ const std::vector<Item>& Menu::items()
 
 const std::vector<Item>& Menu::controlItems()
 {
-  static const std::vector<Item> all = {Item::KeyboardKeys, Item::RumbleMotors, Item::Back};
+  static const std::vector<Item> all = {Item::KeyboardKeys, Item::RumbleMotors, Item::AutoPause, Item::Back};
   return all;
 }
 
@@ -146,6 +146,7 @@ Result Menu::press(Key key)
     case Item::Stat: return Result::None;
     case Item::KeyboardKeys: choice_.keyboard = controls::nextScheme(choice_.keyboard, step); return Result::None;
     case Item::RumbleMotors: choice_.rumble = feedback::nextRumble(choice_.rumble, step); return Result::None;
+    case Item::AutoPause: choice_.autoPause = !choice_.autoPause; return Result::None;
     case Item::Volume:   // a slider in steps of 5, like the HDR highlights: Left and Right stop at the ends, Enter goes round
       if(key == Key::Enter) choice_.volume = (choice_.volume + 5) % 105;
       else choice_.volume = std::clamp(choice_.volume + 5 * step, 0, 100);
@@ -219,6 +220,7 @@ std::vector<std::string> Menu::rows() const
       case Item::ControlOptions: std::snprintf(text, sizeof text, "Control options..."); break;
       case Item::KeyboardKeys: std::snprintf(text, sizeof text, "Keyboard:  < %s >", controls::schemeTitle(choice_.keyboard)); break;
       case Item::RumbleMotors: std::snprintf(text, sizeof text, "Rumble:    < %s >", feedback::rumbleTitle(choice_.rumble)); break;
+      case Item::AutoPause: std::snprintf(text, sizeof text, "Auto-pause: < %s >", choice_.autoPause ? "On" : "Off"); break;
       case Item::TvType: std::snprintf(text, sizeof text, "TV type:      < %s >", choice_.blackWhite ? "Black & white" : "Colour"); break;
       case Item::GameOptions: std::snprintf(text, sizeof text, "Game options..."); break;
       case Item::Graphics: std::snprintf(text, sizeof text, "Graphics options..."); break;
@@ -234,6 +236,12 @@ std::vector<std::string> Menu::rows() const
     out.push_back(std::string(static_cast<int>(index) == cursor_ ? "> " : "  ") + text);
   }
   return out;
+}
+
+static void appendAutoPauseText(std::vector<std::string>& out, int width)
+{
+  for(const std::string& line : wrap("On: the menu opens by itself, so the game waits, when another window comes to the front, when this one is minimised, or when a "
+                                     "game pad is unplugged. Off: the game goes on. It takes effect at once.", width)) out.push_back(line);
 }
 
 // The table of the eight games in the explanation of the Game row: the start level and Pac-Man's speed, the chosen game marked.
@@ -303,6 +311,7 @@ std::vector<std::string> Menu::explanation(int width) const
     case Item::RumbleMotors:
       appendFeedbackText(out, width, choice_.padConnected);
       break;
+    case Item::AutoPause: appendAutoPauseText(out, width); break;
     case Item::KeyboardKeys:
       appendControlsText(out, width, choice_.keyboard, cursor() == Item::KeyboardKeys, choice_.pad, choice_.padConnected);
       break;

@@ -23,7 +23,7 @@ enum class Item { Resume, NewGame, GameOptions, Graphics, Quit,  // the main pag
                   Crt, Hdr, HdrHighlights,                 // on the "Graphics options" page, after the TV type (Stages I11 and I10)
                   Background, TvType, Preview,                     // the "Graphics options" page (Stage I7; the TV type moved there in I8)
                   SoundOptions, Volume, Mute,                      // the "Sound options" page (Stage I12): a row on the main page, then a slider and a mute button
-                  ControlOptions, KeyboardKeys, RumbleMotors,                    // the "Control options" page (Stage I13): a row on the main page, then the choice of keys
+                  ControlOptions, KeyboardKeys, RumbleMotors, AutoPause,                    // the "Control options" page (Stage I13): a row on the main page, then the choice of keys
                   Achievements, Achievement,                       // the "Achievements" page (Stage I20): a row on the main page, then a row for each achievement
                   Statistics, Stat,                                // the "Statistics" page (Stage I21): a row on the main page, then a read-only row for each total
                   Back };                                          // the last row of every page
@@ -51,6 +51,7 @@ struct Choice {
   controls::PadFamily pad = controls::PadFamily::PlayStation;   // the pad whose buttons the Control options page lists (Stage I14); a DualShock 4 when none is connected
   bool padConnected = false;                               // for the explanation only
   feedback::Rumble rumble = feedback::Rumble::Off;         // how strongly the pad rumbles at the game's events (Stage I15); takes effect at once
+  bool autoPause = false;                                  // leaving the window or unplugging a pad opens the menu; takes effect at once
   achievements::Progress progress;                         // which achievements are unlocked, for the Achievements page (Stage I20); not changed by the menu
   stats::Totals totals;                                    // the player's totals, for the Statistics page (Stage I21); not changed by the menu
 };

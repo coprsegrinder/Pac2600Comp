@@ -94,7 +94,7 @@ double playWindow(SDL_Window* window, SDL_Renderer*& renderer, const std::string
   auto highlight = [&]() { return hdr::highlightScale(static_cast<float>(hdrPercent) / 100.0f, screenState, hdrPipeline); };
   // the layers and the look-ahead are made when the frame rate is smooth, and for the highlights, which are drawn on the moving objects alone
   auto updateSmoothWanted = [&]() { smoothWanted = framerate::smooth(rate) || (hdrPipeline && hdrPercent > 0); };
-  bool counterOn = settings::get(options.settingsFile, "frame_counter") == "on";   // the pictures-a-second counter (menu, Game options; frame_counter=on|off)
+  bool autoPauseOn = settings::get(options.settingsFile, "auto_pause") == "on", counterOn = settings::get(options.settingsFile, "frame_counter") == "on";   // menu choices
   auto applyVSync = [&]() { SDL_SetRenderVSync(renderer, (options.presentHz > 0 || framerate::unlocked(rate)) ? 0 : 1); };
   applyVSync();   // the screen's own wait is off while the frame rate is unlocked
   auto adaptToHdr = [&](bool remake = false) {   // remake: the graphics device was lost (Stage I16), so the renderer is made again whatever the colour space
@@ -208,7 +208,7 @@ double playWindow(SDL_Window* window, SDL_Renderer*& renderer, const std::string
   auto openMenu = [&]() {
     keyboard.releaseAll();  // no direction may stay held while the game is stopped
     menuSession.open(keyboard.input(), menu::Session::Window{screen.backgroundKind, rate, counterOn, emulator.smoothAvailable(), screen.crt, hdrWanted, hdrPercent, screenState.hdrOn,
-                                                                       volumePercent, soundMuted, keyboard.scheme(), pads.family(), pads.count() > 0, padFeedback.rumble(), achievementDriver.progress(), statsDriver.totals()});
+                                                                       volumePercent, soundMuted, keyboard.scheme(), pads.family(), pads.count() > 0, padFeedback.rumble(), achievementDriver.progress(), statsDriver.totals(), autoPauseOn});
     menuOpenedAtFrame = framesNow();
     ++menuOpens;
   };
@@ -233,7 +233,7 @@ double playWindow(SDL_Window* window, SDL_Renderer*& renderer, const std::string
         volumePercent = c.volume; soundMuted = c.muted; audio.setVolume(volumePercent, soundMuted);
         remember("volume", std::to_string(volumePercent)); remember("sound_muted", soundMuted ? "on" : "off");
       }
-      if(c.frameCounter != counterOn) { counterOn = c.frameCounter; remember("frame_counter", counterOn ? "on" : "off"); }
+      if(c.autoPause != autoPauseOn) { autoPauseOn = c.autoPause; remember("auto_pause", autoPauseOn ? "on" : "off"); }  if(c.frameCounter != counterOn) { counterOn = c.frameCounter; remember("frame_counter", counterOn ? "on" : "off"); }
       if(result == menu::Result::Quit) running = false;
   };
   auto menuKey = [&](const SDL_Event& e, bool& running) -> bool {
@@ -257,6 +257,7 @@ double playWindow(SDL_Window* window, SDL_Renderer*& renderer, const std::string
     return false;
   };
 
+  auto pauseByItself = [&]() { if(autoPauseOn && !replaying && !menuSession.isOpen()) openMenu(); };   // Control options, Auto-pause
   std::vector<std::uint32_t> pixels;
   std::shared_ptr<const SmoothSnapshot> snapshot;  // the smooth picture of the latest game step
   Uint64 snapshotAt = 0;
@@ -268,8 +269,7 @@ double playWindow(SDL_Window* window, SDL_Renderer*& renderer, const std::string
   std::shared_ptr<const SmoothSnapshot> lastSnapshot;   // the snapshot the picture on screen was made from
   std::shared_ptr<const SmoothSnapshot> shownSnapshot;  // the snapshot of the game picture on screen (30 and 60: highlights are drawn on it)
   std::array<std::uint8_t, 128> shownRam{};
-  int height = 0;
-  bool failed = false, stalled = false;
+  int height = 0;  bool failed = false, stalled = false;
   // How many monitor refreshes (presents) each game frame was on screen: [0]=1 ... [4]=5 or more; and frames never shown.
   long long refreshHistogram[5] = {0, 0, 0, 0, 0}, framesNeverShown = 0, presents = 0;
   long long shownFrame = 0, shownCount = 0;
@@ -293,9 +293,9 @@ double playWindow(SDL_Window* window, SDL_Renderer*& renderer, const std::string
       if(e.type == SDL_EVENT_KEY_DOWN && !menuSession.isOpen()) keyboard.keyDown(e.key.scancode, e.key.repeat);
       if(e.type == SDL_EVENT_KEY_UP && !menuSession.isOpen()) keyboard.keyUp(e.key.scancode);
       // a key let go while another window had the focus must not stay held
-      if(e.type == SDL_EVENT_WINDOW_FOCUS_LOST) { keyboard.releaseAll(); pads.setActive(false); }
+      if(e.type == SDL_EVENT_WINDOW_FOCUS_LOST) { keyboard.releaseAll(); pads.setActive(false); pauseByItself(); }   // (minimising loses the focus too)
       if(e.type == SDL_EVENT_WINDOW_FOCUS_GAINED) pads.setActive(true);
-      pads.handleEvent(e);
+      if(const int before = pads.count(); (pads.handleEvent(e), pads.count() < before)) pauseByItself();   // a pad was unplugged
     }
     // Stage I14 (D-020): the pad's menu button, menu moves and switch buttons (pad_driver.cpp); the pad does not play while the menu is open.
     const controls::PadState padNow = padDriver.update(pads, keyboard, PadMenuHooks{[&]() { return menuSession.isOpen(); }, openMenu, [&](menu::Key k) { menuPress(k, running); }},

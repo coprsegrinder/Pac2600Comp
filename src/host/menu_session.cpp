@@ -28,6 +28,7 @@ void Session::open(const controls::Input& switches, const Window& window)
   now.rumble = window.rumble;
   now.progress = window.progress;
   now.totals = window.totals;
+  now.autoPause = window.autoPause;
   menu_.open(now);
   open_ = true;
 }
