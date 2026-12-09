@@ -10,7 +10,7 @@ A Windows program that plays the Atari 2600 game *Pac-Man* (1981) with its own r
 
 The program plays the original game, not a copy-cat. The game's rules were written again in C++ and proved identical to the original, picture and sound, frame by frame: 70 recorded games (439,680 frames) and 120 games played with random input (2,400,000 frames) come out the same as the original game running in the Stella emulator. By default it behaves like a real 1981 NTSC console: 59.92 pictures a second, the picture in its true 12:7 pixel shape, the ghosts flickering as they did.
 
-Everything beyond that is **optional and off by default**, and none of it changes what the game does:
+Everything beyond that is **optional**, and none of it changes what the game does. It is off by default, except that HDR highlights are used when Windows HDR is on (turn them off in the menu) and the light bar of a pad that has one is lit:
 
 - smoother motion at 75, 120, 144 pictures a second or unlocked (the original look is the default, 60);
 - HDR highlights, CRT filters (CRT-Lottes, CRT-Geom, GDV NTSC 2600), and backgrounds around the picture;
