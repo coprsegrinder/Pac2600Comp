@@ -74,6 +74,7 @@ Some antivirus programs distrust any new unsigned program; a fingerprint that ma
 | Alt + Enter | Fullscreen on / off |
 | F1 | Show or hide this list in the game |
 | Esc | Open or close the menu (the game pauses while it is open) |
+| Mouse (menu open) | Move over a row to mark it; left button = Enter (on a value row the left half steps back, the right half steps on); right button = Esc; wheel = Up/Down |
 
 | PlayStation pad | Xbox pad | Does |
 |---|---|---|

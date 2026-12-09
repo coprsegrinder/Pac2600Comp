@@ -218,6 +218,11 @@ int menuCheck(const Options& o)
     if(problem.empty()) report << "turns_" << (shared ? "shared" : "separate") << "_end_state=" << fingerprint << '\n';
     (problem.empty() ? passed : failed)++;
   }
+  {
+    const std::string problem = menuRowHitsProblem();   // C7: the pointer finds the row it is over (no window: a software renderer on a surface)
+    report << (problem.empty() ? "PASS  " : "FAIL  ") << "the mouse finds every row of the menu" << (problem.empty() ? "" : ": " + problem) << '\n';
+    (problem.empty() ? passed : failed)++;
+  }
   report << "scenarios_passed=" << passed << "\nscenarios_failed=" << failed << "\nresult=" << (failed == 0 ? "OK" : "FAIL") << '\n';
   return failed == 0 ? 0 : 2;
 }

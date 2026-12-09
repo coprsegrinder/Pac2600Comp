@@ -148,6 +148,34 @@ void Menu::open(const Choice& current)
   open_ = true;
 }
 
+// A row the mouse can mark: not while the menu waits for a key or hides itself, and not a row the keys skip (a pad's fixed buttons have no Change bindings).
+bool Menu::pointerMove(int row)
+{
+  if(!open_ || previewing_ || capturing_ || row < 0 || row >= static_cast<int>(shown().size())) return false;
+  if(page_ == Page::Controls && shown()[static_cast<std::size_t>(row)] == Item::KeyboardKeys && view_ != 0) return false;
+  cursor_ = row;
+  return true;
+}
+
+// Rows that hold a value: a click on the left half is Left, on the right half Right. Every other row answers a click as it answers Enter.
+static bool holdsValue(Item item)
+{
+  switch(item) {
+    case Item::Game: case Item::Players: case Item::LeftDifficulty: case Item::RightDifficulty: case Item::FrameRate: case Item::FrameCounter:
+    case Item::Crt: case Item::Hdr: case Item::HdrHighlights: case Item::Background: case Item::TvType: case Item::Volume: case Item::Mute:
+    case Item::ControlDevice: case Item::RumbleMotors: case Item::LightBar: case Item::AutoPause: return true;
+    default: return false;
+  }
+}
+
+Result Menu::pointerClick(int row, bool rightHalf)
+{
+  if(!open_) return Result::None;
+  if(previewing_ || capturing_) return press(Key::Enter);   // any click brings the menu back or cancels the wait, as any key does
+  if(!pointerMove(row)) return Result::None;
+  return press(holdsValue(cursor()) ? (rightHalf ? Key::Right : Key::Left) : Key::Enter);
+}
+
 Result Menu::press(Key key)
 {
   if(!open_) return Result::None;

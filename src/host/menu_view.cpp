@@ -35,6 +35,89 @@ static std::string pageTitle(const menu::Menu& menu)
   return "PAUSED";
 }
 
+// Where the menu box is: the same numbers draw it and find the row under the pointer (C7).
+struct BoxLayout { float charSize, lineH, scale, boxW, boxH, x0, y0; };
+
+static BoxLayout boxLayout(SDL_Renderer* renderer, const menu::Menu& menu)
+{
+  const std::vector<std::string> rows = menu.rows();
+  const std::vector<std::string> words = menu.explanation(kTextColumns);
+  BoxLayout l{};
+  l.charSize = static_cast<float>(SDL_DEBUG_TEXT_FONT_CHARACTER_SIZE);
+  l.lineH = l.charSize * 1.4f;  // a little air between the lines
+  const float columns = kTextColumns + 4;
+  const float lines = static_cast<float>(rows.size() + words.size() + 8);  // title, gaps, keys
+  int w = 0, h = 0;
+  SDL_GetRenderOutputSize(renderer, &w, &h);
+  l.scale = std::max(1.0f, std::floor(static_cast<float>(h) / 480.0f));
+  while(l.scale > 1.0f && (columns * l.charSize * l.scale > static_cast<float>(w) * 0.95f || lines * l.lineH * l.scale > static_cast<float>(h) * 0.95f)) l.scale -= 1.0f;
+  l.boxW = columns * l.charSize;
+  l.boxH = lines * l.lineH;
+  l.x0 = (static_cast<float>(w) / l.scale - l.boxW) / 2;
+  l.y0 = (static_cast<float>(h) / l.scale - l.boxH) / 2;
+  return l;
+}
+
+// The row of the list under a point of the window (-1: none). The rows start three lines below the top of the box, one line each; the point is in the
+// window's own units, as the mouse events give it.
+int menuRowAt(SDL_Renderer* renderer, const menu::Menu& menu, float windowX, float windowY, bool* rightHalf)
+{
+  if(menu.previewing()) return -1;
+  float x = windowX, y = windowY;
+  SDL_RenderCoordinatesFromWindow(renderer, windowX, windowY, &x, &y);
+  const BoxLayout l = boxLayout(renderer, menu);
+  x /= l.scale;
+  y /= l.scale;
+  const float left = l.x0 + l.charSize, right = l.x0 + l.boxW - l.charSize, top = l.y0 + 3 * l.lineH - l.lineH * 0.2f;
+  const int count = static_cast<int>(menu.rows().size());
+  if(x < left || x >= right || y < top) return -1;
+  const int row = static_cast<int>((y - top) / l.lineH);
+  if(row >= count) return -1;
+  if(rightHalf) *rightHalf = x >= (left + right) / 2;
+  return row;
+}
+
+// Check of the hit test with no window: a software renderer on a surface, every row of several pages, the middle of each row's left and right half must
+// give that row and that half, and the points above the list, below it and beside the box give none. Returns "" when all is right.
+std::string menuRowHitsProblem()
+{
+  SDL_Surface* surface = SDL_CreateSurface(1280, 960, SDL_PIXELFORMAT_RGBA32);
+  if(!surface) return "no surface";
+  SDL_Renderer* renderer = SDL_CreateSoftwareRenderer(surface);
+  if(!renderer) { SDL_DestroySurface(surface); return "no software renderer"; }
+  std::string problem;
+  menu::Choice choice;
+  menu::Menu menu;
+  menu.open(choice);
+  for(int page = 0; page < 5 && problem.empty(); ++page) {
+    const BoxLayout l = boxLayout(renderer, menu);
+    const int count = static_cast<int>(menu.rows().size());
+    for(int row = 0; row < count && problem.empty(); ++row) {
+      for(int half = 0; half < 2 && problem.empty(); ++half) {
+        const float x = (l.x0 + l.charSize + (half == 0 ? 0.25f : 0.75f) * (l.boxW - 2 * l.charSize)) * l.scale;
+        const float y = (l.y0 + 3 * l.lineH + (static_cast<float>(row) + 0.5f) * l.lineH) * l.scale;
+        bool right = false;
+        const int got = menuRowAt(renderer, menu, x, y, &right);
+        if(got != row || right != (half == 1)) problem = "page " + std::to_string(page) + ", row " + std::to_string(row) + (half ? " right" : " left") + " half: got row " + std::to_string(got);
+      }
+    }
+    bool right = false;
+    const float cx = (l.x0 + l.boxW / 2) * l.scale;
+    if(problem.empty() && (menuRowAt(renderer, menu, cx, (l.y0 + l.lineH) * l.scale, &right) != -1 || menuRowAt(renderer, menu, cx, (l.y0 + l.boxH + 5) * l.scale, &right) != -1 ||
+                           menuRowAt(renderer, menu, (l.x0 - 5) * l.scale, (l.y0 + 4 * l.lineH) * l.scale, &right) != -1))
+      problem = "page " + std::to_string(page) + ": a point outside the rows found a row";
+    const menu::Item next[] = {menu::Item::GameOptions, menu::Item::Graphics, menu::Item::SoundOptions, menu::Item::ControlOptions};
+    if(page < 4) {   // the next page to look at: back to the main page, then to the row that opens it
+      menu.open(choice);
+      while(menu.cursor() != next[page]) menu.press(menu::Key::Down);
+      menu.press(menu::Key::Enter);
+    }
+  }
+  SDL_DestroyRenderer(renderer);
+  SDL_DestroySurface(surface);
+  return problem;
+}
+
 // Draws the menu: the whole window dimmed, then a box with the title, the rows, the explanation of the marked row and the keys.
 void drawMenu(SDL_Renderer* renderer, const menu::Menu& menu)
 {
@@ -59,14 +142,10 @@ void drawMenu(SDL_Renderer* renderer, const menu::Menu& menu)
   const bool graphicsPage = menu.page() == menu::Page::Graphics;
   const std::vector<std::string> rows = menu.rows();
   const std::vector<std::string> words = menu.explanation(kTextColumns);
-  const float charSize = static_cast<float>(SDL_DEBUG_TEXT_FONT_CHARACTER_SIZE);
-  const float lineH = charSize * 1.4f;  // a little air between the lines
-  const float columns = kTextColumns + 4;
-  const float lines = static_cast<float>(rows.size() + words.size() + 8);  // title, gaps, keys
+  const BoxLayout lay = boxLayout(renderer, menu);
+  const float charSize = lay.charSize, lineH = lay.lineH, scale = lay.scale, boxW = lay.boxW, boxH = lay.boxH, x0 = lay.x0, y0 = lay.y0;
   int w = 0, h = 0;
   SDL_GetRenderOutputSize(renderer, &w, &h);
-  float scale = std::max(1.0f, std::floor(static_cast<float>(h) / 480.0f));
-  while(scale > 1.0f && (columns * charSize * scale > static_cast<float>(w) * 0.95f || lines * lineH * scale > static_cast<float>(h) * 0.95f)) scale -= 1.0f;
 
   SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
   if(!graphicsPage) {  // the Graphics page leaves the window as it is, so that the background can be judged
@@ -74,8 +153,6 @@ void drawMenu(SDL_Renderer* renderer, const menu::Menu& menu)
     SDL_RenderFillRect(renderer, nullptr);  // dims the whole window
   }
   SDL_SetRenderScale(renderer, scale, scale);
-  const float boxW = columns * charSize, boxH = lines * lineH;
-  const float x0 = (static_cast<float>(w) / scale - boxW) / 2, y0 = (static_cast<float>(h) / scale - boxH) / 2;
   SDL_SetRenderDrawColor(renderer, 0, 0, 0, 240);
   const SDL_FRect box{x0, y0, boxW, boxH};
   SDL_RenderFillRect(renderer, &box);

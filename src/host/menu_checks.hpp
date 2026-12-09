@@ -9,6 +9,10 @@ namespace host {
 
 // The menu, drawn over whatever is in the window: the picture dimmed, a box with the rows and the explanation of the marked row.
 void drawMenu(SDL_Renderer* renderer, const menu::Menu& menu);
+// The row of the list under a point of the window (-1: none); rightHalf says which half of the row it is in (C7).
+int menuRowAt(SDL_Renderer* renderer, const menu::Menu& menu, float windowX, float windowY, bool* rightHalf);
+// Tries the hit test of every row of five pages on a software renderer (no window); "" when all is right.
+std::string menuRowHitsProblem();
 
 // --menu-shot: the real window shows the game for 300 frames, the menu is opened on the "Game" row, drawn, and the window's pixels are saved as a PNG.
 bool menuShot(SDL_Renderer* renderer, const std::string& pngPath, const std::string& romPath);

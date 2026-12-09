@@ -41,7 +41,9 @@ class Session {
     bool autoPause = false;
   };
   void open(const controls::Input& switches, const Window& window = Window());  // the choices start where the game, the switches and the window are now
-  Result key(Key key);                           // sends a key to the open menu; StartGame has been queued for the game thread when it returns
+  Result key(Key key);
+  void pointerMove(int row) { menu_.pointerMove(row); }          // C7: the mouse over a row of the list
+  Result pointerClick(int row, bool rightHalf);                  // C7: a click (Start Game is queued as for a key)                           // sends a key to the open menu; StartGame has been queued for the game thread when it returns
   bool captureKey(int scancode) { return menu_.captureKey(scancode); }   // the next key for the "Change keys" page when it waits for one (Menu::capturing)
   const Menu& menu() const { return menu_; }
 

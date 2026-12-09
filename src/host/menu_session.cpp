@@ -44,6 +44,15 @@ Result Session::key(Key key)
   return result;
 }
 
+// A click: the same as the key it stands for, so Start Game and Quit are handled alike.
+Result Session::pointerClick(int row, bool rightHalf)
+{
+  const Result result = menu_.pointerClick(row, rightHalf);
+  if(result == Result::StartGame && allowStart_) pendingPresses_ = pressesNeeded(static_cast<std::uint8_t>(gameSelect_.load()), menu_.choice().game, menu_.choice().twoPlayers);
+  open_ = menu_.isOpen();
+  return result;
+}
+
 // The game's number byte ($84 is the fifth byte of the memory, which starts at $80).
 void Session::publish(const std::uint8_t* ram) { gameSelect_ = ram[0x84 - 0x80]; }
 

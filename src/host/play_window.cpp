@@ -267,6 +267,39 @@ double playWindow(SDL_Window* window, SDL_Renderer*& renderer, const std::string
     return false;
   };
 
+  // C7: the mouse in the open menu. Moving over a row marks it; the left button does what Enter does (on a row that holds a value, Left or Right by the half
+  // of the row that was hit); the right button goes back, as Esc; the wheel moves the mark. While the menu waits for a key or hides itself, a click acts as a key.
+  auto menuMouse = [&](const SDL_Event& e, bool& running) -> bool {
+    if(!menuSession.isOpen()) return false;
+    bool rightHalf = false;
+    if(e.type == SDL_EVENT_MOUSE_MOTION) {
+      const int row = menuRowAt(renderer, menuSession.menu(), e.motion.x, e.motion.y, &rightHalf);
+      if(row >= 0) menuSession.pointerMove(row);
+      return true;
+    }
+    if(e.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
+      if(e.button.button == SDL_BUTTON_RIGHT) { menuPress(menu::Key::Escape, running); return true; }
+      if(e.button.button != SDL_BUTTON_LEFT) return true;
+      if(menuSession.menu().capturing() || menuSession.menu().previewing()) { menuApply(menuSession.pointerClick(-1, false), running); return true; }
+      const int row = menuRowAt(renderer, menuSession.menu(), e.button.x, e.button.y, &rightHalf);
+      if(row >= 0) menuApply(menuSession.pointerClick(row, rightHalf), running);
+      return true;
+    }
+    if(e.type == SDL_EVENT_MOUSE_WHEEL) {
+      if(e.wheel.y != 0) menuPress(e.wheel.y > 0 ? menu::Key::Up : menu::Key::Down, running);
+      return true;
+    }
+    return false;
+  };
+
+  bool cursorShown = !tracker.state.fullscreen;   // full screen hides the pointer, except while the menu is open (C7)
+  auto syncCursor = [&]() {
+    const bool want = menuSession.isOpen() || !tracker.state.fullscreen;
+    if(want == cursorShown) return;
+    cursorShown = want;
+    if(want) SDL_ShowCursor(); else SDL_HideCursor();
+  };
+
   auto pauseByItself = [&]() { if(autoPauseOn && !replaying && !menuSession.isOpen()) openMenu(); };   // Control options, Auto-pause
   std::vector<std::uint32_t> pixels;
   std::shared_ptr<const SmoothSnapshot> snapshot;  // the smooth picture of the latest game step
@@ -291,6 +324,7 @@ double playWindow(SDL_Window* window, SDL_Renderer*& renderer, const std::string
       if(e.type == SDL_EVENT_WINDOW_HDR_STATE_CHANGED || rendererWasReset(e)) adaptToHdr(rendererWasReset(e));   // HDR turned on or off (or another screen), or the device was lost
       if(handleWindowEvent(window, tracker, e)) continue;
       if(menuKey(e, running)) continue;
+      if(menuMouse(e, running)) continue;
       if(e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat) {
         if(e.key.key == SDLK_1) { screen.view.mode = layout::Mode::Sharp; retitle(); }
         if(e.key.key == SDLK_2) { screen.view.mode = layout::Mode::Fill; retitle(); }
@@ -307,6 +341,7 @@ double playWindow(SDL_Window* window, SDL_Renderer*& renderer, const std::string
       if(e.type == SDL_EVENT_WINDOW_FOCUS_GAINED) pads.setActive(true);
       if(const int before = pads.count(); (pads.handleEvent(e), pads.count() < before)) pauseByItself();   // a pad was unplugged
     }
+    syncCursor();
     // Stage I14 (D-020): the pad's menu button, menu moves and switch buttons (pad_driver.cpp); the pad does not play while the menu is open.
     pads.setTurn(playerTurn.load());
     const controls::PadState padNow = padDriver.update(pads, keyboard, PadMenuHooks{[&]() { return menuSession.isOpen(); }, openMenu, [&](menu::Key k) { menuPress(k, running); }},

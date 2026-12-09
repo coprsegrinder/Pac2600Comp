@@ -514,6 +514,40 @@ int main()
     expect(m.press(Key::Escape) == Result::None && m.page() == Page::Main && m.isOpen(), "Escape on the page goes back");
   }
 
+  {   // C7: the mouse. Hover marks a row, a click does what Enter does, a click on a value row steps by the half that was hit.
+    Menu m;
+    menu::Choice start;
+    m.open(start);
+    expect(m.pointerMove(2) && m.cursorIndex() == 2, "hover marks the row under the pointer");
+    expect(!m.pointerMove(-1) && !m.pointerMove(99) && m.cursorIndex() == 2, "no row, or a row that is not there, changes nothing");
+    expect(m.pointerClick(0, false) == Result::Resume && !m.isOpen(), "a click on Resume resumes");
+    m.open(start);
+    for(std::size_t i = 0; i < Menu::items().size(); ++i) if(Menu::items()[i] == Item::GameOptions) m.pointerClick(static_cast<int>(i), true);
+    expect(m.page() == Page::GameOptions && m.cursor() == Item::Game, "a click on a page row opens the page, whichever half");
+    const int game = m.choice().game;
+    m.pointerClick(0, true);
+    expect(m.choice().game == game % 8 + 1, "the right half of a value row steps on");
+    m.pointerClick(0, false);
+    expect(m.choice().game == game, "the left half steps back");
+    m.pointerClick(static_cast<int>(Menu::gameItems().size()) - 1, false);
+    expect(m.page() == Page::Main, "a click on Back goes back");
+    m.open(start);
+    for(std::size_t i = 0; i < Menu::items().size(); ++i) if(Menu::items()[i] == Item::Quit) m.pointerClick(static_cast<int>(i), false);
+    expect(m.page() == Page::ConfirmQuit && m.cursor() == Item::QuitNo, "Quit game asks first, on No");
+    expect(m.pointerClick(1, false) == Result::Quit, "a click on Yes quits");
+    // a pad shows fixed buttons: Change bindings is skipped by the mouse as by the keys
+    menu::Choice padded = start;
+    m.open(padded);
+    for(std::size_t i = 0; i < Menu::items().size(); ++i) if(Menu::items()[i] == Item::ControlOptions) m.pointerClick(static_cast<int>(i), false);
+    expect(m.page() == Page::Controls, "Controls opens by a click");
+    m.pointerClick(0, true);   // the Device row: Right browses to the Xbox pad
+    expect(m.view() == 1 && !m.pointerMove(1) && m.cursorIndex() == 0, "on a pad the mouse cannot mark Change bindings");
+    m.pointerClick(0, false);
+    expect(m.view() == 0 && m.pointerMove(1) && m.pointerClick(1, false) == Result::None && m.page() == Page::Keys, "on the keyboard a click on Change bindings opens the page");
+    expect(m.pointerClick(0, false) == Result::None && m.capturing(), "a click on a key row waits for a key");
+    expect(m.pointerClick(-1, false) == Result::None && !m.capturing(), "any click cancels the wait");
+  }
+
   std::printf("%d checks, %d failures\n", checks, failures);
   if(failures == 0) std::printf("ALL TESTS PASSED\n");
   return failures == 0 ? 0 : 1;

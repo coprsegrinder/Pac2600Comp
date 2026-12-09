@@ -83,6 +83,10 @@ class Menu {
   bool isOpen() const { return open_; }
   void close() { open_ = false; }
   Result press(Key key);
+  // The mouse (C7). A row is marked when the pointer moves over it; a click does what Enter does, except on a row that holds a value, where the left half of
+  // the row steps back and the right half steps on (the same as Left and Right). Row numbers count from the top of the list (rows()); -1 is "no row".
+  bool pointerMove(int row);
+  Result pointerClick(int row, bool rightHalf);
   // The "Change keys" page waits for a key after Enter on a row: capturing() is true and the window hands the next key (a scancode) to captureKey, not to press.
   // Esc cancels, Delete empties the place, a key that keeps its job in the window (controls::reservedKey) is refused with a note. Returns true when the key was used up.
   bool capturing() const { return capturing_; }
