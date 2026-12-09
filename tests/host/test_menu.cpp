@@ -329,7 +329,11 @@ int main()
   m.open(start);
   m.press(Key::Down);
   expect(m.cursor() == Item::NewGame && m.press(Key::Right) == Result::None && m.isOpen(), "Right on New game does nothing");
-  expect(m.press(Key::Enter) == Result::StartGame && !m.isOpen() && m.choice().game == 5, "Enter on New game starts, with the choice");
+  expect(m.press(Key::Enter) == Result::None && m.isOpen() && m.page() == Page::ConfirmNewGame && m.cursor() == Item::NewGameNo, "Enter on New game asks first, on No");
+  expect(m.press(Key::Enter) == Result::None && m.page() == Page::Main && m.cursor() == Item::NewGame, "No goes back to New game");
+  m.press(Key::Enter);
+  m.press(Key::Down);
+  expect(m.press(Key::Enter) == Result::StartGame && !m.isOpen() && m.choice().game == 5, "Yes on New game starts, with the choice");
 
   // The rows and the explanations: one marked row, every row has an explanation, none too wide, the facts of the games are in it.
   for(int page = 0; page < 7; ++page) {  // the main page, then Game options, Graphics options, Sound options, Control options, Achievements and Statistics
@@ -431,8 +435,9 @@ int main()
   refused.key(Key::Down); refused.key(Key::Down); refused.key(Key::Enter); refused.key(Key::Right);
   allowed.key(Key::Escape); allowed.key(Key::Up);  // back, up to New game
   refused.key(Key::Escape); refused.key(Key::Up);
+  allowed.key(Key::Enter); allowed.key(Key::Down);   // New game asks first: Yes
   expect(allowed.key(Key::Enter) == Result::StartGame && !allowed.paused(), "starting closes the menu and lets the game run");
-  refused.key(Key::Enter);
+  refused.key(Key::Enter); refused.key(Key::Down); refused.key(Key::Enter);
   int selectFrames = 0, resetCount = 0;
   for(int f = 0; f < 40; ++f) { controls::Input x; allowed.apply(x); selectFrames += x.select; resetCount += x.reset; }
   expect(selectFrames == 4 && resetCount == 10, "the game thread gets 2 presses of 2 frames and then Reset");

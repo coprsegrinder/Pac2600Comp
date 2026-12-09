@@ -27,10 +27,11 @@ enum class Item { Resume, NewGame, GameOptions, Graphics, Quit,  // the main pag
                   Achievements, Achievement,                       // the "Achievements" page (Stage I20): a row on the main page, then a row for each achievement
                   Statistics, Stat,                                // the "Statistics" page (Stage I21): a row on the main page, then a read-only row for each total
                   QuitNo, QuitYes,                                 // the "Really quit?" page: the safe answer first
+                  NewGameNo, NewGameYes,                           // the "New game?" page: the safe answer first
                   RestoreNo, RestoreYes,                           // the "Restore defaults?" page: the safe answer first
                   ResetDefaults,                                   // a row on the main page: opens the "Restore defaults?" page
                   Back };                                          // the last row of every page
-enum class Page { Main, GameOptions, Graphics, Sound, Controls, Keys, Achievements, Statistics, ConfirmQuit, ConfirmRestore };
+enum class Page { Main, GameOptions, Graphics, Sound, Controls, Keys, Achievements, Statistics, ConfirmQuit, ConfirmRestore, ConfirmNewGame };
 enum class Result { None, Resume, StartGame, Quit, SwapPads };   // SwapPads: exchange the pads of player 1 and player 2 (done by the window)
 
 inline constexpr int kGames = 8;  // the console's Game Select offers 8 games, each for one or two players (docs\F17_STATES.md)
@@ -105,6 +106,7 @@ class Menu {
   static const std::vector<Item>& controlItems();   // the rows of the "Control options" page
   static const std::vector<Item>& achievementItems();   // the rows of the "Achievements" page: one for each achievement, then Back (Stage I20)
   static const std::vector<Item>& quitItems();         // the rows of the "Really quit?" page: No, then Yes
+  static const std::vector<Item>& newGameItems();      // the rows of the "New game?" page: No, then Yes
   static const std::vector<Item>& restoreItems();      // the rows of the "Restore defaults?" page: No, then Yes
   static const std::vector<Item>& statItems();          // the rows of the "Statistics" page: one for each total, then Back (Stage I21)
   int cursorIndex() const { return cursor_; }         // the number of the marked row on the page (the achievement rows all have the same Item)

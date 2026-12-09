@@ -30,6 +30,7 @@ static std::string pageTitle(const menu::Menu& menu)
     case menu::Page::Statistics: return "STATISTICS";
     case menu::Page::ConfirmQuit: return "QUIT GAME?";
     case menu::Page::ConfirmRestore: return "RESTORE DEFAULTS?";
+    case menu::Page::ConfirmNewGame: return "NEW GAME?";
     case menu::Page::Main: break;
   }
   return "PAUSED";

@@ -92,7 +92,9 @@ std::string scenario(const std::string& name, const std::vector<std::uint8_t>& r
   const menu::Choice chosen = run.session.menu().choice();
   run.keyboard.setSwitches(chosen.leftA, chosen.rightA, chosen.blackWhite);  // as the window does after each key
   if(chosen.game != game || chosen.twoPlayers != twoPlayers || chosen.leftA != leftA || chosen.blackWhite != blackWhite) return "the keys did not give the choice wanted";
-  if(run.session.key(Key::Enter) != menu::Result::StartGame || run.session.isOpen()) return "Enter on New game did not start a game";
+  if(run.session.key(Key::Enter) != menu::Result::None || run.session.menu().page() != menu::Page::ConfirmNewGame) return "Enter on New game did not ask first";
+  run.session.key(Key::Down);                                   // the question starts on No: Yes is one down
+  if(run.session.key(Key::Enter) != menu::Result::StartGame || run.session.isOpen()) return "Yes on New game did not start a game";
 
   const int presses = menu::pressesNeeded(run.ram(0x84), game, twoPlayers);
   run.idle(menu::GameStarter::framesFor(presses) + 3);
@@ -158,6 +160,7 @@ std::string turnsScenario(const std::string& name, const std::vector<std::uint8_
   run.session.key(Key::Down); run.session.key(Key::Down); run.session.key(Key::Enter);  // Game options
   run.session.key(Key::Down); run.session.key(Key::Right);  // Players
   run.session.key(Key::Escape); run.session.key(Key::Up);  // back to the main page, up to New game
+  run.session.key(Key::Enter); run.session.key(Key::Down);  // New game asks first: Yes
   if(!run.session.menu().choice().twoPlayers || run.session.key(Key::Enter) != menu::Result::StartGame) return "the menu did not start a two-player game";
   run.idle(menu::GameStarter::framesFor(menu::pressesNeeded(run.ram(0x84), 1, true)) + 3);
   if((run.ram(0xE6) & 0xC0) != 0x40) return "the game is not a two-player game on player 1's turn";

@@ -71,6 +71,12 @@ const std::vector<Item>& Menu::keyItems()
   return all;
 }
 
+const std::vector<Item>& Menu::newGameItems()
+{
+  static const std::vector<Item> all = {Item::NewGameNo, Item::NewGameYes};
+  return all;
+}
+
 const std::vector<Item>& Menu::restoreItems()
 {
   static const std::vector<Item> all = {Item::RestoreNo, Item::RestoreYes};
@@ -133,6 +139,7 @@ const std::vector<Item>& Menu::shown() const
     case Page::Statistics: return statItems();
     case Page::ConfirmQuit: return quitItems();
     case Page::ConfirmRestore: return restoreItems();
+    case Page::ConfirmNewGame: return newGameItems();
     case Page::Main: break;
   }
   return items();
@@ -239,7 +246,9 @@ Result Menu::press(Key key)
     case Item::RestoreNo: if(key == Key::Enter) leaveSubPage(); return Result::None;
     case Item::RestoreYes: if(key == Key::Enter) { restoreDefaults(); leaveSubPage(); } return Result::None;   // back on the main page, on Restore Defaults
     case Item::Resume: if(key == Key::Enter) { open_ = false; return Result::Resume; } return Result::None;
-    case Item::NewGame: if(key == Key::Enter) { open_ = false; return Result::StartGame; } return Result::None;
+    case Item::NewGame: if(key == Key::Enter) { page_ = Page::ConfirmNewGame; cursor_ = 0; } return Result::None;   // "New game?", on No
+    case Item::NewGameNo: if(key == Key::Enter) leaveSubPage(); return Result::None;
+    case Item::NewGameYes: if(key == Key::Enter) { open_ = false; return Result::StartGame; } return Result::None;
     case Item::Quit: if(key == Key::Enter) { page_ = Page::ConfirmQuit; cursor_ = 0; } return Result::None;   // "Really quit?", on No
     case Item::QuitNo: if(key == Key::Enter) leaveSubPage(); return Result::None;
     case Item::QuitYes: if(key == Key::Enter) { open_ = false; return Result::Quit; } return Result::None;
@@ -278,7 +287,7 @@ void Menu::restoreDefaults()
 
 void Menu::leaveSubPage()
 {
-  const Item opener = page_ == Page::GameOptions ? Item::GameOptions : page_ == Page::Sound ? Item::SoundOptions : page_ == Page::Controls ? Item::ControlOptions : page_ == Page::Keys ? Item::KeyboardKeys : page_ == Page::Achievements ? Item::Achievements : page_ == Page::Statistics ? Item::Statistics : page_ == Page::ConfirmQuit ? Item::Quit : page_ == Page::ConfirmRestore ? Item::ResetDefaults : Item::Graphics;
+  const Item opener = page_ == Page::GameOptions ? Item::GameOptions : page_ == Page::Sound ? Item::SoundOptions : page_ == Page::Controls ? Item::ControlOptions : page_ == Page::Keys ? Item::KeyboardKeys : page_ == Page::Achievements ? Item::Achievements : page_ == Page::Statistics ? Item::Statistics : page_ == Page::ConfirmQuit ? Item::Quit : page_ == Page::ConfirmRestore ? Item::ResetDefaults : page_ == Page::ConfirmNewGame ? Item::NewGame : Item::Graphics;
   page_ = Page::Main;
   cursor_ = static_cast<int>(std::find(items().begin(), items().end(), opener) - items().begin());
 }
@@ -291,7 +300,7 @@ std::vector<std::string> Menu::rows() const
     const Item item = shown()[index];
     switch(item) {
       case Item::Resume: std::snprintf(text, sizeof text, "Resume"); break;
-      case Item::NewGame: std::snprintf(text, sizeof text, "New game with the Game options"); break;
+      case Item::NewGame: std::snprintf(text, sizeof text, "New game"); break;
       case Item::Game: std::snprintf(text, sizeof text, "Game:             < %d of %d >", choice_.game, kGames); break;
       case Item::Players: std::snprintf(text, sizeof text, "Players:          < %d >", choice_.twoPlayers ? 2 : 1); break;
       case Item::LeftDifficulty: std::snprintf(text, sizeof text, "Left difficulty:  < %c >", choice_.leftA ? 'A' : 'B'); break;
@@ -340,6 +349,8 @@ std::vector<std::string> Menu::rows() const
       case Item::Graphics: std::snprintf(text, sizeof text, "Graphics options"); break;
       case Item::ResetDefaults: std::snprintf(text, sizeof text, "Restore defaults"); break;
       case Item::Quit: std::snprintf(text, sizeof text, "Quit game"); break;
+      case Item::NewGameNo: std::snprintf(text, sizeof text, "No"); break;
+      case Item::NewGameYes: std::snprintf(text, sizeof text, "Yes"); break;
       case Item::RestoreNo: std::snprintf(text, sizeof text, "No"); break;
       case Item::RestoreYes: std::snprintf(text, sizeof text, "Yes"); break;
       case Item::QuitNo: std::snprintf(text, sizeof text, "No"); break;
@@ -464,6 +475,12 @@ std::vector<std::string> Menu::explanation(int width) const
       paragraph("Puts every choice in this menu back to what the program had at its first start: game 1 for one player, both difficulty switches B, colour, "
                 "the standard picture, sound and controls. Enter asks first (No is marked); Yes restores. Your achievements and statistics are not touched. "
                 "It takes effect at once and the game is not restarted.");
+      break;
+    case Item::NewGameNo:
+      paragraph("Do not start a new game: back to the menu. (Esc does the same.)");
+      break;
+    case Item::NewGameYes:
+      paragraph("Start a new game now with the Game options. The game in progress is lost; your achievements and statistics are kept.");
       break;
     case Item::RestoreNo:
       paragraph("Do not restore: back to the menu with every setting as it is. (Esc does the same.)");
