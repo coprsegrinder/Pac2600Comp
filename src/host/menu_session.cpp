@@ -22,7 +22,7 @@ void Session::open(const controls::Input& switches, const Window& window)
   now.hdrWindows = window.hdrWindows;
   now.volume = window.volume;
   now.muted = window.muted;
-  now.keyboard = window.keyboard;
+  now.keys = window.keys;
   now.pad = window.pad;
   now.padConnected = window.padConnected;
   now.padCount = window.padCount;

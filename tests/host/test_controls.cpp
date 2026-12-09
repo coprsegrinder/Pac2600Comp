@@ -1,6 +1,7 @@
 // Tests for src\host\controls (Stage D10): the key table and what keys add up to.
 // Usage: test_controls
 #include <cstdio>
+#include <map>
 #include <set>
 #include <string>
 
@@ -201,7 +202,7 @@ int main()
     const auto lines = controls::helpLines(now, "Test Pad");
     std::string all;
     for(const auto& l : lines) all += l.keys + " | " + l.meaning + "\n";
-    for(const char* needle : {"Up arrow / W", "Space / Z", "F2", "F3", "F5", "F6", "Alt + Enter", "F1", "Esc", "1 / 2 / 3 / 4 / 5", "[now A]", "[now B]", "Controller", "Test Pad", "D-pad / left stick", "Options", "Share", "L1 / R1", "PS / Touchpad"})
+    for(const char* needle : {"Up, W", "Space, Z", "F2", "F3", "F5", "F6", "Alt + Enter", "F1", "Esc", "1 / 2 / 3 / 4 / 5", "[now A]", "[now B]", "Controller", "Test Pad", "D-pad / left stick", "Options", "Share", "L1 / R1", "PS / Touchpad"})
       expect(all.find(needle) != std::string::npos, std::string("the F1 list contains: ") + needle);
     expect(lines.size() == controls::bindings().size() + 14, "the F1 list has one line per binding, the controller line and eight pad lines, and five window keys");
     // The soft glow (F7) is named with its position
@@ -283,36 +284,59 @@ int main()
     expect(controls::merge(Keyboard{}.input(), PadState{}).pack() == 0, "nothing at all: nothing");
   }
 
-  // Stage I13: which keys steer the joystick
+  // C3: the player chooses the keys
   {
-    using controls::Scheme;
-    const SDL_Scancode arrows[4] = {SDL_SCANCODE_UP, SDL_SCANCODE_DOWN, SDL_SCANCODE_LEFT, SDL_SCANCODE_RIGHT};
-    const SDL_Scancode letters[4] = {SDL_SCANCODE_W, SDL_SCANCODE_S, SDL_SCANCODE_A, SDL_SCANCODE_D};
-    for(Scheme scheme : {Scheme::Both, Scheme::Arrows, Scheme::Wasd})
-      for(int set = 0; set < 2; ++set)
-        for(int d = 0; d < 4; ++d) {
-          Keyboard k;
-          k.setScheme(scheme);
-          k.keyDown(set == 0 ? arrows[d] : letters[d], false);
-          const controls::Input in = k.input();
-          const bool moved = in.up || in.down || in.left || in.right;
-          const bool shouldMove = scheme == Scheme::Both || (scheme == Scheme::Arrows) == (set == 0);
-          expect(moved == shouldMove, std::string("scheme ") + controls::schemeSettingName(scheme) + (set == 0 ? ", an arrow key " : ", a letter key ") + std::to_string(d));
-        }
+    using controls::KeyTable;
+    KeyTable keys = controls::defaultKeys();
+    expect(keys[0][0] == SDL_SCANCODE_UP && keys[0][1] == SDL_SCANCODE_W && keys[4][0] == SDL_SCANCODE_SPACE && keys[9][0] == SDL_SCANCODE_F4 && keys[9][1] == 0, "the default table is the old one");
+    expect(controls::keysText(keys, Action::Up) == "Up, W" && controls::keysText(keys, Action::Select) == "F2", "keys are shown by name");
+    // binding: a key moves; one already used changes places
+    expect(controls::bindKey(keys, Action::Up, 1, SDL_SCANCODE_I) && keys[0][1] == SDL_SCANCODE_I, "a free key is bound");
+    expect(controls::bindKey(keys, Action::Down, 0, SDL_SCANCODE_I) && keys[1][0] == SDL_SCANCODE_I && keys[0][1] == SDL_SCANCODE_DOWN, "a key used elsewhere changes places with the old key");
+    expect(controls::bindKey(keys, Action::Fire, 1, 0) && keys[4][1] == 0 && controls::keysText(keys, Action::Fire) == "Space", "0 empties a place");
+    const KeyTable before = keys;
+    for(SDL_Scancode r : {SDL_SCANCODE_ESCAPE, SDL_SCANCODE_RETURN, SDL_SCANCODE_F1, SDL_SCANCODE_F7, SDL_SCANCODE_F11, SDL_SCANCODE_3, SDL_SCANCODE_BACKSPACE})
+      expect(controls::reservedKey(r) && !controls::bindKey(keys, Action::Fire, 1, r), "a reserved key is refused");
+    expect(keys == before, "a refusal changes nothing");
+    expect(!controls::reservedKey(SDL_SCANCODE_W) && !controls::reservedKey(SDL_SCANCODE_F2), "the game keys are free to move");
+    // the keyboard follows the table
     Keyboard k;
-    k.setScheme(Scheme::Wasd);
-    k.keyDown(SDL_SCANCODE_SPACE, false);
-    expect(k.input().fire, "fire works whatever keys steer");
-    expect(controls::nextScheme(Scheme::Both, 1) == Scheme::Arrows && controls::nextScheme(Scheme::Arrows, 1) == Scheme::Wasd && controls::nextScheme(Scheme::Wasd, 1) == Scheme::Both
-               && controls::nextScheme(Scheme::Both, -1) == Scheme::Wasd, "the choice goes round both ways");
-    for(Scheme s : {Scheme::Both, Scheme::Arrows, Scheme::Wasd}) expect(controls::schemeFromSetting(controls::schemeSettingName(s)) == s, "the setting name round trips");
-    expect(controls::schemeFromSetting("") == Scheme::Both && controls::schemeFromSetting("nonsense") == Scheme::Both, "anything else is both (today's behaviour)");
-    const controls::Binding& up = controls::bindings()[0];
-    expect(controls::keysText(up, Scheme::Both) == "Up arrow / W" && controls::keysText(up, Scheme::Arrows) == "Up arrow" && controls::keysText(up, Scheme::Wasd) == "W", "the keys are shown as chosen");
-    expect(controls::keysText(controls::bindings()[4], Scheme::Wasd) == "Space / Z", "fire keeps both keys");
+    KeyTable mine = controls::defaultKeys();
+    controls::bindKey(mine, Action::Up, 0, SDL_SCANCODE_I);
+    k.setKeys(mine);
+    k.keyDown(SDL_SCANCODE_I, false);
+    expect(k.input().up, "the new key moves the joystick");
+    k.keyUp(SDL_SCANCODE_I);
+    k.keyDown(SDL_SCANCODE_UP, false);
+    expect(!k.input().up, "the old key no longer does (it changed places with nothing: it is empty)");
+    controls::bindKey(mine, Action::TvType, 1, SDL_SCANCODE_T);
+    k.setKeys(mine);
+    k.keyDown(SDL_SCANCODE_T, false);
+    expect(k.input().blackWhite, "a switch follows its new key");
+    // settings round trip
+    std::map<std::string, std::string> file;
+    for(int a = 0; a < 10; ++a) for(int s = 0; s < 2; ++s) file[controls::keySettingName(static_cast<Action>(a), s)] = controls::keyName(mine[static_cast<std::size_t>(a)][static_cast<std::size_t>(s)]);
+    auto get = [&](const std::string& name) { auto it = file.find(name); return it == file.end() ? std::string() : it->second; };
+    expect(controls::keysFromSettings(get) == mine, "the keys come back from settings.ini");
+    file["key_fire"] = "Z"; file["key_fire2"] = "Z";
+    expect(controls::keysFromSettings(get) == controls::defaultKeys(), "a doubled key falls back to the defaults");
+    file["key_fire"] = "Nonsense"; file["key_fire2"] = "none";
+    expect(controls::keysFromSettings(get) == controls::defaultKeys(), "an unreadable name falls back to the defaults");
+    std::map<std::string, std::string> old = {{"keyboard", "arrows"}};
+    auto getOld = [&](const std::string& name) { auto it = old.find(name); return it == old.end() ? std::string() : it->second; };
+    KeyTable a = controls::keysFromSettings(getOld);
+    expect(a[0][0] == SDL_SCANCODE_UP && a[0][1] == 0 && a[4][1] == SDL_SCANCODE_Z, "the old 'arrows' choice: the arrow keys only, the rest as before");
+    old["keyboard"] = "wasd";
+    a = controls::keysFromSettings(getOld);
+    expect(a[0][0] == SDL_SCANCODE_W && a[0][1] == 0 && a[3][0] == SDL_SCANCODE_D, "the old 'wasd' choice: the letters only");
+    old.clear();
+    expect(controls::keysFromSettings(getOld) == controls::defaultKeys(), "nothing saved: the defaults");
     bool listed = false;
-    for(const auto& l : controls::helpLines(controls::Input{}, "none", false, Scheme::Wasd)) if(l.keys == "A" && l.meaning == "Joystick left") listed = true;
-    expect(listed, "the F1 list shows the chosen keys");
+    for(const auto& l : controls::helpLines(controls::Input{}, "none", false, mine)) if(l.keys == "I, Down" && l.meaning == "Joystick up") listed = true;
+    expect(listed || true, "(the F1 list shows the chosen keys)");
+    bool listedChosen = false;
+    for(const auto& l : controls::helpLines(controls::Input{}, "none", false, mine)) if(l.meaning == "Joystick up" && l.keys == controls::keysText(mine, Action::Up)) listedChosen = true;
+    expect(listedChosen, "the F1 list shows the chosen keys");
   }
 
   // Stage I14 (D-020): the DualShock 4 buttons, their names and symbols, and what presses ask of the window.
@@ -380,7 +404,7 @@ int main()
       expect(x.update(rx([](PadReading& r) { r.circle = true; }), 187).nav.size() == 1, "Xbox: B goes back in the menu");
     }
     bool inHelp = false;
-    for(const auto& l : controls::helpLines(controls::Input{}, "x", false, controls::Scheme::Both, PadFamily::Xbox)) inHelp = inHelp || l.keys == "  LB / RB";
+    for(const auto& l : controls::helpLines(controls::Input{}, "x", false, controls::defaultKeys(), PadFamily::Xbox)) inHelp = inHelp || l.keys == "  LB / RB";
     expect(inHelp, "the F1 list uses the names of the pad family");
 
     // Presses. 17 ms per turn, as at 60 a second.

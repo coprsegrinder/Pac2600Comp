@@ -70,7 +70,7 @@ double playWindow(SDL_Window* window, SDL_Renderer*& renderer, const std::string
   // The three real switches start where they were left (settings.ini; the defaults are B, B and Colour).
   keyboard.setSwitches(settings::get(options.settingsFile, "left_difficulty") == "a", settings::get(options.settingsFile, "right_difficulty") == "a",
                        settings::get(options.settingsFile, "tv_type") == "bw");
-  keyboard.setScheme(controls::schemeFromSetting(settings::get(options.settingsFile, "keyboard")));   // Stage I13: which keys steer (menu, Control options)
+  keyboard.setKeys(controls::keysFromSettings([&](const std::string& k) { return settings::get(options.settingsFile, k); }));   // C3: which keys do what (menu, Control options, Change keys)
   controls::Input savedSwitches = keyboard.input();
   int rendererRemakes = 0;   // how often the renderer was made again (HDR switched, or a lost graphics device; reported for the tests)
   Pads pads;  PadDriver padDriver;   // the pad: menu button, menu moves and switches (Stage I14)
@@ -210,13 +210,12 @@ double playWindow(SDL_Window* window, SDL_Renderer*& renderer, const std::string
   auto openMenu = [&]() {
     keyboard.releaseAll();  // no direction may stay held while the game is stopped
     menuSession.open(keyboard.input(), menu::Session::Window{screen.backgroundKind, rate, counterOn, emulator.smoothAvailable(), screen.crt, hdrWanted, hdrPercent, screenState.hdrOn,
-                                                                       volumePercent, soundMuted, keyboard.scheme(), pads.family(), pads.count() > 0, pads.count(), padFeedback.rumble(), padFeedback.lightBar(), achievementDriver.progress(), statsDriver.totals(), autoPauseOn});
+                                                                       volumePercent, soundMuted, keyboard.keys(), pads.family(), pads.count() > 0, pads.count(), padFeedback.rumble(), padFeedback.lightBar(), achievementDriver.progress(), statsDriver.totals(), autoPauseOn});
     menuOpenedAtFrame = framesNow();
     ++menuOpens;
   };
   // One key for the open menu, from the keyboard or from the pad; applies what it changed to the window and remembers it.
-  auto menuPress = [&](menu::Key pressed, bool& running) {
-      const menu::Result result = menuSession.key(pressed);
+  auto menuApply = [&](menu::Result result, bool& running) {
       if(!menuSession.isOpen()) menuFramesRun += framesNow() - menuOpenedAtFrame;
       const menu::Choice& c = menuSession.menu().choice();
       keyboard.setSwitches(c.leftA, c.rightA, c.blackWhite);  // the switches take effect at once; the loop below remembers them in settings.ini
@@ -231,7 +230,11 @@ double playWindow(SDL_Window* window, SDL_Renderer*& renderer, const std::string
       if(c.frameRate != rate) { rate = c.frameRate; updateSmoothWanted(); applyVSync(); remember("frame_rate", framerate::settingName(rate)); }
       if(c.rumble != padFeedback.rumble()) { padFeedback.set(c.rumble); remember("rumble", feedback::rumbleSettingName(c.rumble)); }
       if(c.lightBar != padFeedback.lightBar()) { padFeedback.setLightBar(c.lightBar); remember("light_bar", c.lightBar ? "on" : "off"); }
-      if(c.keyboard != keyboard.scheme()) { keyboard.setScheme(c.keyboard); remember("keyboard", controls::schemeSettingName(c.keyboard)); }
+      if(!(c.keys == keyboard.keys())) {
+        keyboard.setKeys(c.keys);
+        for(int a = 0; a < 10; ++a)
+          for(int slot = 0; slot < 2; ++slot) remember(controls::keySettingName(static_cast<controls::Action>(a), slot).c_str(), controls::keyName(c.keys[static_cast<std::size_t>(a)][static_cast<std::size_t>(slot)]));
+      }
       if(c.volume != volumePercent || c.muted != soundMuted) {
         volumePercent = c.volume; soundMuted = c.muted; audio.setVolume(volumePercent, soundMuted);
         remember("volume", std::to_string(volumePercent)); remember("sound_muted", soundMuted ? "on" : "off");
@@ -240,6 +243,7 @@ double playWindow(SDL_Window* window, SDL_Renderer*& renderer, const std::string
       if(result == menu::Result::Quit) running = false;
       if(result == menu::Result::SwapPads) pads.swapPlaces();
   };
+  auto menuPress = [&](menu::Key pressed, bool& running) { menuApply(menuSession.key(pressed), running); };
   auto menuKey = [&](const SDL_Event& e, bool& running) -> bool {
     if(e.type != SDL_EVENT_KEY_DOWN) return false;
     const SDL_Scancode code = e.key.scancode;
@@ -248,6 +252,8 @@ double playWindow(SDL_Window* window, SDL_Renderer*& renderer, const std::string
       openMenu();
       return true;
     }
+    if(menuSession.menu().capturing() && !e.key.repeat) { menuSession.captureKey(code); menuApply(menu::Result::None, running); return true; }   // the "Change keys" page waits for a key
+    if(menuSession.menu().capturing()) return true;
     static const struct { SDL_Scancode a, b; menu::Key key; bool repeats; } keys[] = {
         {SDL_SCANCODE_UP, SDL_SCANCODE_W, menu::Key::Up, true}, {SDL_SCANCODE_DOWN, SDL_SCANCODE_S, menu::Key::Down, true},
         {SDL_SCANCODE_LEFT, SDL_SCANCODE_A, menu::Key::Left, true}, {SDL_SCANCODE_RIGHT, SDL_SCANCODE_D, menu::Key::Right, true},
@@ -355,7 +361,7 @@ double playWindow(SDL_Window* window, SDL_Renderer*& renderer, const std::string
       if(frameNow != lastShownFrame && framerate::shownStep(rate, frameNow) == frameNow) ++picturesShown;   // a new picture of the game
     }
     lastShownFrame = frameNow;
-    if(helpOn) drawHelp(renderer, input, pads.names(), softBlend.load(), keyboard.scheme(), pads.family());
+    if(helpOn) drawHelp(renderer, input, pads.names(), softBlend.load(), keyboard.keys(), pads.family());
     if(menuSession.isOpen()) drawMenu(renderer, menuSession.menu());
     achievementDriver.draw(renderer, static_cast<long long>(SDL_GetTicks()));   // the notice of an unlock, over everything
     if(const Uint64 t = SDL_GetTicksNS(); t - markAt >= 500000000ull) {   // pictures a second, over the last half second

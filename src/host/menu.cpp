@@ -60,6 +60,17 @@ const std::vector<Item>& Menu::controlItems()
   return all;
 }
 
+const std::vector<Item>& Menu::keyItems()
+{
+  static const std::vector<Item> all = [] {
+    std::vector<Item> rows(10, Item::KeyRow);
+    rows.push_back(Item::ResetKeys);
+    rows.push_back(Item::Back);
+    return rows;
+  }();
+  return all;
+}
+
 const std::vector<Item>& Menu::restoreItems()
 {
   static const std::vector<Item> all = {Item::RestoreNo, Item::RestoreYes};
@@ -117,6 +128,7 @@ const std::vector<Item>& Menu::shown() const
     case Page::Graphics: return graphicsItems();
     case Page::Sound: return soundItems();
     case Page::Controls: return controlItems();
+    case Page::Keys: return keyItems();
     case Page::Achievements: return achievementItems();
     case Page::Statistics: return statItems();
     case Page::ConfirmQuit: return quitItems();
@@ -141,6 +153,8 @@ Result Menu::press(Key key)
   if(!open_) return Result::None;
   const int count = static_cast<int>(shown().size());
   if(previewing_) { previewing_ = false; return Result::None; }  // any key brings the menu back
+  if(capturing_) { capturing_ = false; note_.clear(); return Result::None; }   // a pad or menu key while waiting for a key cancels
+  if(key == Key::Escape && page_ == Page::Keys) { page_ = Page::Controls; cursor_ = 0; note_.clear(); return Result::None; }
   if(key == Key::Escape && page_ != Page::Main) { leaveSubPage(); return Result::None; }
   if(key == Key::Escape) { open_ = false; return Result::Resume; }
   if(key == Key::Up) { cursor_ = (cursor_ + count - 1) % count; return Result::None; }
@@ -158,7 +172,12 @@ Result Menu::press(Key key)
     case Item::Achievement: return Result::None;
     case Item::Statistics: if(key == Key::Enter) { page_ = Page::Statistics; cursor_ = 0; } return Result::None;
     case Item::Stat: return Result::None;
-    case Item::KeyboardKeys: choice_.keyboard = controls::nextScheme(choice_.keyboard, step); return Result::None;
+    case Item::KeyboardKeys: if(key == Key::Enter) { page_ = Page::Keys; cursor_ = 0; slot_ = 0; note_.clear(); } return Result::None;
+    case Item::KeyRow:
+      if(key == Key::Enter) { capturing_ = true; note_.clear(); }
+      else slot_ = 1 - slot_;
+      return Result::None;
+    case Item::ResetKeys: if(key == Key::Enter) { choice_.keys = controls::defaultKeys(); note_ = "The keys are back to the usual ones."; } return Result::None;
     case Item::RumbleMotors: choice_.rumble = feedback::nextRumble(choice_.rumble, step); return Result::None;
     case Item::LightBar: choice_.lightBar = !choice_.lightBar; return Result::None;
     case Item::SwapPads: return key == Key::Enter && choice_.padCount >= 2 ? Result::SwapPads : Result::None;
@@ -168,7 +187,7 @@ Result Menu::press(Key key)
       else choice_.volume = std::clamp(choice_.volume + 5 * step, 0, 100);
       return Result::None;
     case Item::Mute: choice_.muted = !choice_.muted; return Result::None;
-    case Item::Back: if(key == Key::Enter) leaveSubPage(); return Result::None;
+    case Item::Back: if(key == Key::Enter) { if(page_ == Page::Keys) { page_ = Page::Controls; cursor_ = 0; note_.clear(); } else leaveSubPage(); } return Result::None;
     case Item::Background: choice_.background = background::next(choice_.background, step); return Result::None;
     case Item::Preview: if(key == Key::Enter) previewing_ = true; return Result::None;
     case Item::Players: choice_.twoPlayers = !choice_.twoPlayers; return Result::None;
@@ -198,6 +217,18 @@ Result Menu::press(Key key)
   return Result::None;
 }
 
+bool Menu::captureKey(int scancode)
+{
+  if(!open_ || !capturing_) return false;
+  if(scancode == SDL_SCANCODE_ESCAPE) { capturing_ = false; note_.clear(); return true; }
+  const auto action = static_cast<controls::Action>(cursor_);
+  const int code = scancode == SDL_SCANCODE_BACKSPACE ? 0 : scancode;
+  if(!controls::bindKey(choice_.keys, action, slot_, code)) { note_ = "That key keeps its job in the window (Esc, Enter, Backspace, F1, F7, F11, 1 to 5). Try another."; return true; }
+  capturing_ = false;
+  note_.clear();
+  return true;
+}
+
 // Every choice the menu offers goes back to what a first start has (the game, one player, both difficulties B, colour; the picture, sound and controls as shipped).
 // What the menu only shows (the achievements, the totals, the facts about this PC) stays as it is.
 void Menu::restoreDefaults()
@@ -209,6 +240,7 @@ void Menu::restoreDefaults()
   choice_.pad = keep.pad;
   choice_.padConnected = keep.padConnected;
   choice_.padCount = keep.padCount;
+  choice_.keys = keep.keys;   // Restore Defaults leaves the keys as they are (Reset keys puts them back)
   choice_.progress = keep.progress;
   choice_.totals = keep.totals;
   if(!choice_.smoothAvailable && framerate::smooth(choice_.frameRate)) choice_.frameRate = framerate::Rate::Fps60;
@@ -216,7 +248,7 @@ void Menu::restoreDefaults()
 
 void Menu::leaveSubPage()
 {
-  const Item opener = page_ == Page::GameOptions ? Item::GameOptions : page_ == Page::Sound ? Item::SoundOptions : page_ == Page::Controls ? Item::ControlOptions : page_ == Page::Achievements ? Item::Achievements : page_ == Page::Statistics ? Item::Statistics : page_ == Page::ConfirmQuit ? Item::Quit : page_ == Page::ConfirmRestore ? Item::ResetDefaults : Item::Graphics;
+  const Item opener = page_ == Page::GameOptions ? Item::GameOptions : page_ == Page::Sound ? Item::SoundOptions : page_ == Page::Controls ? Item::ControlOptions : page_ == Page::Keys ? Item::KeyboardKeys : page_ == Page::Achievements ? Item::Achievements : page_ == Page::Statistics ? Item::Statistics : page_ == Page::ConfirmQuit ? Item::Quit : page_ == Page::ConfirmRestore ? Item::ResetDefaults : Item::Graphics;
   page_ = Page::Main;
   cursor_ = static_cast<int>(std::find(items().begin(), items().end(), opener) - items().begin());
 }
@@ -255,7 +287,19 @@ std::vector<std::string> Menu::rows() const
       case Item::Mute: std::snprintf(text, sizeof text, "Mute:    < %s >", choice_.muted ? "On" : "Off"); break;
       case Item::SoundOptions: std::snprintf(text, sizeof text, "Sound options..."); break;
       case Item::ControlOptions: std::snprintf(text, sizeof text, "Control options..."); break;
-      case Item::KeyboardKeys: std::snprintf(text, sizeof text, "Keyboard:  < %s >", controls::schemeTitle(choice_.keyboard)); break;
+      case Item::KeyboardKeys: std::snprintf(text, sizeof text, "Change keys..."); break;
+      case Item::ResetKeys: std::snprintf(text, sizeof text, "Reset keys to the usual ones"); break;
+      case Item::KeyRow: {
+        const auto action = static_cast<controls::Action>(index);
+        std::string shown[2];
+        for(int slot = 0; slot < 2; ++slot) {
+          std::string k = controls::keyName(choice_.keys[index][static_cast<std::size_t>(slot)]);
+          if(capturing_ && static_cast<int>(index) == cursor_ && slot == slot_) k = "press a key";
+          shown[slot] = static_cast<int>(index) == cursor_ && slot == slot_ ? "[" + k + "]" : k;
+        }
+        std::snprintf(text, sizeof text, "%-17s %s   %s", (std::string(controls::actionTitle(action)) + ":").c_str(), shown[0].c_str(), shown[1].c_str());
+        break;
+      }
       case Item::RumbleMotors: std::snprintf(text, sizeof text, "Vibration: < %s >", feedback::rumbleTitle(choice_.rumble)); break;
       case Item::SwapPads: std::snprintf(text, sizeof text, "Swap pads 1 and 2: %s", choice_.padCount >= 2 ? "Enter" : "(needs two pads)"); break;
       case Item::LightBar: std::snprintf(text, sizeof text, "Light bar:  < %s >", choice_.lightBar ? "On" : "Off"); break;
@@ -351,17 +395,19 @@ std::vector<std::string> Menu::explanation(int width) const
     case Item::HdrHighlights:
       appendHdrText(out, width, choice_.hdrWindows, cursor() == Item::HdrHighlights);
       break;
-    case Item::ControlOptions:
     case Item::SwapPads:
       appendSwapText(out, width, choice_.padCount);
       break;
+    case Item::ControlOptions:
     case Item::RumbleMotors:
     case Item::LightBar:
       appendFeedbackText(out, width, choice_.padConnected);
       break;
     case Item::AutoPause: appendAutoPauseText(out, width); break;
     case Item::KeyboardKeys:
-      appendControlsText(out, width, choice_.keyboard, cursor() == Item::KeyboardKeys, choice_.pad, choice_.padConnected);
+    case Item::KeyRow:
+    case Item::ResetKeys:
+      appendControlsText(out, width, choice_.keys, cursor() == Item::KeyboardKeys || cursor() == Item::KeyRow || cursor() == Item::ResetKeys, choice_.pad, choice_.padConnected, note_);
       break;
     case Item::Volume:
     case Item::Mute:

@@ -3,6 +3,7 @@
 // Usage: test_menu
 #include <cstdio>
 #include <set>
+#include <SDL3/SDL_scancode.h>
 #include <string>
 
 #include "../../src/host/menu.hpp"
@@ -199,23 +200,30 @@ int main()
   expect(m.cursor() == Item::ControlOptions && m.press(Key::Right) == Result::None && m.page() == Page::Main, "Control options follows Sound options; Right does not open it (Stage I13)");
   expect(m.press(Key::Enter) == Result::None && m.page() == Page::Controls && m.cursor() == Item::KeyboardKeys, "Enter opens the Control options page on the keyboard row");
   expect(m.rows().size() == 6 && Menu::controlItems().size() == 6, "the page has the keyboard row, the vibration row (Stage I15), the light bar row, the swap pads row, the auto-pause row and Back");
-  expect(m.choice().keyboard == controls::Scheme::Both, "both sets of keys at the start (as it always was)");
+  expect(m.choice().keys == controls::defaultKeys(), "the usual keys at the start");
+  expect(m.rows()[0].find("Change keys") != std::string::npos, "the first row opens the Change keys page");
+  expect(m.press(Key::Right) == Result::None && m.page() == Page::Controls, "Right does not open it");
+  expect(m.press(Key::Enter) == Result::None && m.page() == Page::Keys && m.cursor() == Item::KeyRow && m.rows().size() == 12 && Menu::keyItems().size() == 12, "Enter opens the page: ten actions, Reset keys, Back");
+  expect(m.rows()[0].find("Up:") != std::string::npos && m.rows()[0].find("[Up]") != std::string::npos && m.rows()[0].find("W") != std::string::npos, "the first row shows the keys of Up, the first place marked");
   m.press(Key::Right);
-  expect(m.choice().keyboard == controls::Scheme::Arrows, "Right: the arrow keys only");
+  expect(m.keySlot() == 1 && m.rows()[0].find("[W]") != std::string::npos, "Right marks the second place");
+  expect(m.press(Key::Enter) == Result::None && m.capturing() && m.rows()[0].find("press a key") != std::string::npos, "Enter waits for a key");
+  expect(m.captureKey(SDL_SCANCODE_ESCAPE) && !m.capturing() && m.choice().keys == controls::defaultKeys() && m.page() == Page::Keys, "Esc while waiting cancels and changes nothing");
   m.press(Key::Enter);
-  expect(m.choice().keyboard == controls::Scheme::Wasd, "Enter moves it on: W A S D only");
-  m.press(Key::Right);
-  expect(m.choice().keyboard == controls::Scheme::Both, "and round to both");
-  m.press(Key::Left);
-  expect(m.choice().keyboard == controls::Scheme::Wasd, "Left goes back");
-  bool keysShown = false, rowShown = false;
-  for(const std::string& w : m.explanation(60)) {
-    if(w.find("  A ") == 0 && w.find("Joystick left") != std::string::npos) keysShown = true;
-    if(w.find("Up arrow") != std::string::npos) rowShown = true;
-  }
-  expect(keysShown && !rowShown, "the explanation lists the keys of the choice (W A S D, not the arrows)");
-  for(const std::string& r : m.rows()) if(r.find("Keyboard:") != std::string::npos) rowShown = r.find("W A S D") != std::string::npos;
-  expect(rowShown, "the row names the choice");
+  expect(m.captureKey(SDL_SCANCODE_RETURN) && m.capturing() && !m.note().empty() && m.choice().keys == controls::defaultKeys(), "a reserved key is refused with a note, still waiting");
+  expect(m.captureKey(SDL_SCANCODE_I) && !m.capturing() && m.choice().keys[0][1] == SDL_SCANCODE_I, "a free key is taken");
+  m.press(Key::Down); m.press(Key::Enter);
+  expect(m.captureKey(SDL_SCANCODE_I) && m.choice().keys[1][1] == SDL_SCANCODE_I && m.choice().keys[0][1] == SDL_SCANCODE_S, "a key another action has changes places");
+  m.press(Key::Enter); m.press(Key::Up);
+  expect(!m.capturing(), "a menu key while waiting cancels it");
+  m.press(Key::Enter);
+  expect(m.captureKey(SDL_SCANCODE_BACKSPACE) && m.choice().keys[1][1] == 0, "Backspace empties the place");
+  for(int i = 0; i < 12 && m.cursor() != Item::ResetKeys; ++i) m.press(Key::Down);
+  expect(m.cursor() == Item::ResetKeys && m.press(Key::Enter) == Result::None && m.choice().keys == controls::defaultKeys(), "Reset keys puts the usual keys back");
+  m.press(Key::Down);
+  expect(m.cursor() == Item::Back && m.press(Key::Enter) == Result::None && m.page() == Page::Controls && m.cursor() == Item::KeyboardKeys, "Back returns to Control options, on the keys row");
+  m.press(Key::Enter); m.press(Key::Escape);
+  expect(m.page() == Page::Controls, "Esc on the keys page goes back one page");
   // Stage I15: the vibration row; then the light bar row (On or Off, On to begin with).
   m.press(Key::Down);
   expect(m.cursor() == Item::RumbleMotors && m.choice().rumble == feedback::Rumble::Heavy, "second row: the vibration, heavy to begin with");
@@ -261,7 +269,7 @@ int main()
     changed.game = 6; changed.twoPlayers = true; changed.leftA = true; changed.rightA = true; changed.blackWhite = true;
     changed.background = background::next(background::Kind::Black, 1); changed.frameRate = framerate::Rate::Fps144; changed.frameCounter = true;
     changed.crt = crt::next(crt::Filter::Off, 1); changed.hdr = false; changed.hdrStrength = 80; changed.volume = 35; changed.muted = true;
-    changed.keyboard = controls::Scheme::Arrows; changed.rumble = feedback::Rumble::Light; changed.lightBar = false; changed.autoPause = true;
+    controls::bindKey(changed.keys, controls::Action::Fire, 1, SDL_SCANCODE_X); changed.rumble = feedback::Rumble::Light; changed.lightBar = false; changed.autoPause = true;
     changed.padConnected = true; changed.hdrWindows = true; changed.progress.unlocked = 1; changed.totals.games = 3;
     Menu r;
     r.open(changed);
@@ -280,7 +288,7 @@ int main()
     const Choice& c = r.choice();
     expect(c.game == 1 && !c.twoPlayers && !c.leftA && !c.rightA && !c.blackWhite, "the game, the players and the switches are back");
     expect(c.background == background::Kind::Black && c.frameRate == framerate::Rate::Fps60 && !c.frameCounter && c.crt == crt::Filter::Off, "the picture choices are back");
-    expect(c.hdr && c.hdrStrength == 50 && c.volume == 100 && !c.muted && c.keyboard == controls::Scheme::Both && c.rumble == feedback::Rumble::Heavy && c.lightBar && !c.autoPause, "HDR, sound and controls are back");
+    expect(c.hdr && c.hdrStrength == 50 && c.volume == 100 && !c.muted && c.keys[4][1] == SDL_SCANCODE_X && c.rumble == feedback::Rumble::Heavy && c.lightBar && !c.autoPause, "HDR, sound and controls are back (the keys are kept)");
     expect(c.padConnected && c.hdrWindows && c.progress.has(0) && c.totals.games == 3, "what the menu only shows is kept");
     expect(r.rows()[static_cast<std::size_t>(r.cursorIndex())].find("Restore Defaults") != std::string::npos, "the row is ready to be asked again");
     changed.smoothAvailable = false; changed.frameRate = framerate::Rate::Fps60;

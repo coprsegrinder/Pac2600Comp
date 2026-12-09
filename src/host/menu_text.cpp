@@ -107,24 +107,25 @@ void appendSoundText(std::vector<std::string>& out, int width, Item item)
 
 
 // The explanation of the Control options rows (Stage I13, D-019): what the Keyboard choice does and, always, every key of the game window as it is now.
-void appendControlsText(std::vector<std::string>& out, int width, controls::Scheme scheme, bool keysRow, controls::PadFamily pad, bool padConnected)
+void appendControlsText(std::vector<std::string>& out, int width, const controls::KeyTable& keys, bool keysRow, controls::PadFamily pad, bool padConnected, const std::string& note)
 {
   auto paragraph = [&](const std::string& text) {
     for(const std::string& line : wrap(text, width)) out.push_back(line);
   };
   if(keysRow)
-    paragraph("Which keys move the joystick: the arrow keys and W A S D together (the usual setting), only the arrow keys, or only W A S D. "
-              "Left and Right change it. It takes effect at once and is remembered. The other keys below work whatever you choose.");
+    paragraph("Choose the keys. Each action has two places for a key: Left and Right pick the place, Enter waits for the new key (Esc cancels, Backspace empties the place). "
+              "A key that another action has changes places with it. Esc, Enter, Backspace, F1, F7, F11 and 1 to 5 keep their jobs. It takes effect at once and is remembered; Restore Defaults leaves the keys alone.");
   else
-    paragraph("The keys that play the game. Enter opens the page.");
+    paragraph("The keys that play the game. Enter opens the page where you can change them.");
+  if(!note.empty()) { out.push_back(""); paragraph(note); }
   out.push_back("");
-  out.push_back(std::string("Keys now (") + controls::schemeTitle(scheme) + "):");
+  out.push_back("Keys now:");
   const int keyColumn = 17;
   for(const controls::Binding& b : controls::bindings()) {
-    const std::string keys = controls::keysText(b, scheme);
+    const std::string keysShown = controls::keysText(keys, b.action);
     const std::vector<std::string> meaning = wrap(b.meaning, std::max(10, width - keyColumn - 2));
     for(std::size_t i = 0; i < meaning.size(); ++i) {
-      const std::string label = i == 0 ? keys : std::string();
+      const std::string label = i == 0 ? keysShown : std::string();
       out.push_back("  " + label + std::string(static_cast<std::size_t>(std::max(0, keyColumn - static_cast<int>(label.size()))), ' ') + meaning[i]);
     }
   }

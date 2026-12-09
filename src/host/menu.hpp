@@ -23,14 +23,14 @@ enum class Item { Resume, NewGame, GameOptions, Graphics, Quit,  // the main pag
                   Crt, Hdr, HdrHighlights,                 // on the "Graphics options" page, after the TV type (Stages I11 and I10)
                   Background, TvType, Preview,                     // the "Graphics options" page (Stage I7; the TV type moved there in I8)
                   SoundOptions, Volume, Mute,                      // the "Sound options" page (Stage I12): a row on the main page, then a slider and a mute button
-                  ControlOptions, KeyboardKeys, RumbleMotors, LightBar, SwapPads, AutoPause,                    // the "Control options" page (Stage I13): a row on the main page, then the choice of keys
+                  ControlOptions, KeyboardKeys, KeyRow, ResetKeys, RumbleMotors, LightBar, SwapPads, AutoPause,                    // the "Control options" page (Stage I13): a row on the main page, then the choice of keys
                   Achievements, Achievement,                       // the "Achievements" page (Stage I20): a row on the main page, then a row for each achievement
                   Statistics, Stat,                                // the "Statistics" page (Stage I21): a row on the main page, then a read-only row for each total
                   QuitNo, QuitYes,                                 // the "Really quit?" page: the safe answer first
                   RestoreNo, RestoreYes,                           // the "Restore defaults?" page: the safe answer first
                   ResetDefaults,                                   // a row on the main page: opens the "Restore defaults?" page
                   Back };                                          // the last row of every page
-enum class Page { Main, GameOptions, Graphics, Sound, Controls, Achievements, Statistics, ConfirmQuit, ConfirmRestore };
+enum class Page { Main, GameOptions, Graphics, Sound, Controls, Keys, Achievements, Statistics, ConfirmQuit, ConfirmRestore };
 enum class Result { None, Resume, StartGame, Quit, SwapPads };   // SwapPads: exchange the pads of player 1 and player 2 (done by the window)
 
 inline constexpr int kGames = 8;  // the console's Game Select offers 8 games, each for one or two players (docs\F17_STATES.md)
@@ -50,7 +50,7 @@ struct Choice {
   bool smoothAvailable = true;                             // false in the reference program, which has no smooth motion: the rates above 60 are skipped
   int volume = 100;                                        // how loud the sound is played, 0 to 100 (Stage I12); 100 is the sound exactly as the game makes it
   bool muted = false;                                      // no sound is played; the volume keeps its place
-  controls::Scheme keyboard = controls::Scheme::Both;      // which keys steer the joystick (Stage I13); takes effect at once
+  controls::KeyTable keys = controls::defaultKeys();       // which keys do what (C3), two for each action; takes effect at once; Restore Defaults leaves them
   controls::PadFamily pad = controls::PadFamily::PlayStation;   // the pad whose buttons the Control options page lists (Stage I14); a DualShock 4 when none is connected
   bool padConnected = false;                               // for the explanation only
   int padCount = 0;                                        // how many pads are connected (the Swap pads row needs two)
@@ -83,6 +83,12 @@ class Menu {
   bool isOpen() const { return open_; }
   void close() { open_ = false; }
   Result press(Key key);
+  // The "Change keys" page waits for a key after Enter on a row: capturing() is true and the window hands the next key (a scancode) to captureKey, not to press.
+  // Esc cancels, Backspace empties the place, a key that keeps its job in the window (controls::reservedKey) is refused with a note. Returns true when the key was used up.
+  bool capturing() const { return capturing_; }
+  bool captureKey(int scancode);
+  int keySlot() const { return slot_; }             // which of the two places of the marked action the page works on (Left and Right choose)
+  const std::string& note() const { return note_; }
 
   const Choice& choice() const { return choice_; }
   Item cursor() const { return shown()[static_cast<std::size_t>(cursor_)]; }
@@ -90,6 +96,7 @@ class Menu {
   static const std::vector<Item>& gameItems();      // the rows of the "Game options" page
   static const std::vector<Item>& graphicsItems();  // the rows of the "Graphics options" page
   static const std::vector<Item>& soundItems();     // the rows of the "Sound options" page
+  static const std::vector<Item>& keyItems();       // the rows of the "Change keys" page: one for each action, Reset keys, Back (C3)
   static const std::vector<Item>& controlItems();   // the rows of the "Control options" page
   static const std::vector<Item>& achievementItems();   // the rows of the "Achievements" page: one for each achievement, then Back (Stage I20)
   static const std::vector<Item>& quitItems();         // the rows of the "Really quit?" page: No, then Yes
@@ -106,6 +113,9 @@ class Menu {
   std::vector<std::string> explanation(int width) const;
 
  private:
+  bool capturing_ = false;
+  int slot_ = 0;
+  std::string note_;
   void restoreDefaults();  // the choices back to the standard ones (see menu.cpp)
   void leaveSubPage();  // back to the main page, the cursor on the row that opened the page
   bool open_ = false, previewing_ = false;

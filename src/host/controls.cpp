@@ -45,32 +45,102 @@ SDL_Scancode primaryKey(Action action)
   return SDL_SCANCODE_UNKNOWN;
 }
 
-static bool isDirection(Action a) { return a == Action::Up || a == Action::Down || a == Action::Left || a == Action::Right; }
-
-Scheme nextScheme(Scheme s, int step) { return static_cast<Scheme>((static_cast<int>(s) + 3 + step) % 3); }
-
-const char* schemeTitle(Scheme s) { return s == Scheme::Arrows ? "Arrow keys" : s == Scheme::Wasd ? "W A S D" : "Arrow keys and W A S D"; }
-
-const char* schemeSettingName(Scheme s) { return s == Scheme::Arrows ? "arrows" : s == Scheme::Wasd ? "wasd" : "both"; }
-
-Scheme schemeFromSetting(const std::string& text) { return text == "arrows" ? Scheme::Arrows : text == "wasd" ? Scheme::Wasd : Scheme::Both; }
-
-std::string keysText(const Binding& binding, Scheme scheme)
+KeyTable defaultKeys()
 {
-  if(!isDirection(binding.action) || scheme == Scheme::Both) return binding.keysText;
-  const std::string both = binding.keysText;   // "Up arrow / W": the arrow key first, the letter second
-  const std::size_t slash = both.find(" / ");
-  return scheme == Scheme::Arrows ? both.substr(0, slash) : both.substr(slash + 3);
+  KeyTable t{};
+  for(const Binding& b : bindings()) {
+    auto& row = t[static_cast<std::size_t>(b.action)];
+    for(std::size_t i = 0; i < b.keys.size() && i < 2; ++i) row[i] = static_cast<int>(b.keys[i]);
+  }
+  return t;
+}
+
+std::string keyName(int scancode)
+{
+  if(scancode <= 0) return "none";
+  const char* name = SDL_GetScancodeName(static_cast<SDL_Scancode>(scancode));
+  return name && *name ? name : "none";
+}
+
+std::string keysText(const KeyTable& keys, Action action)
+{
+  const auto& row = keys[static_cast<std::size_t>(action)];
+  if(row[0] <= 0 && row[1] <= 0) return "none";
+  if(row[1] <= 0) return keyName(row[0]);
+  if(row[0] <= 0) return keyName(row[1]);
+  return keyName(row[0]) + ", " + keyName(row[1]);
+}
+
+const char* actionTitle(Action action)
+{
+  static const char* const names[] = {"Up", "Down", "Left", "Right", "Fire", "Select (hold)", "Reset (hold)", "Left difficulty", "Right difficulty", "TV type"};
+  return names[static_cast<std::size_t>(action)];
+}
+
+bool reservedKey(int scancode)
+{
+  switch(scancode) {
+    case SDL_SCANCODE_ESCAPE: case SDL_SCANCODE_RETURN: case SDL_SCANCODE_KP_ENTER: case SDL_SCANCODE_BACKSPACE:
+    case SDL_SCANCODE_F1: case SDL_SCANCODE_F7: case SDL_SCANCODE_F11:
+    case SDL_SCANCODE_1: case SDL_SCANCODE_2: case SDL_SCANCODE_3: case SDL_SCANCODE_4: case SDL_SCANCODE_5: return true;
+    default: return false;
+  }
+}
+
+bool bindKey(KeyTable& keys, Action action, int slot, int scancode)
+{
+  if(slot < 0 || slot > 1) return false;
+  if(scancode > 0 && reservedKey(scancode)) return false;
+  int& place = keys[static_cast<std::size_t>(action)][static_cast<std::size_t>(slot)];
+  if(scancode > 0)
+    for(auto& row : keys)
+      for(int& other : row)
+        if(&other != &place && other == scancode) other = place;   // changes places (the old key of this place, or none)
+  place = scancode;
+  return true;
+}
+
+std::string keySettingName(Action action, int slot)
+{
+  static const char* const names[] = {"up", "down", "left", "right", "fire", "select", "reset", "left_diff", "right_diff", "tv_type"};
+  return std::string("key_") + names[static_cast<std::size_t>(action)] + (slot == 1 ? "2" : "");
+}
+
+KeyTable keysFromSettings(const std::function<std::string(const std::string&)>& get)
+{
+  KeyTable keys = defaultKeys();
+  bool any = false;
+  for(int a = 0; a < 10; ++a)
+    for(int slot = 0; slot < 2; ++slot) if(!get(keySettingName(static_cast<Action>(a), slot)).empty()) any = true;
+  if(!any) {   // the old Keyboard choice: only the arrow keys, or only W A S D
+    const std::string old = get("keyboard");
+    for(int a = 0; a < 4; ++a) {
+      if(old == "arrows") keys[static_cast<std::size_t>(a)][1] = 0;
+      if(old == "wasd") { keys[static_cast<std::size_t>(a)][0] = keys[static_cast<std::size_t>(a)][1]; keys[static_cast<std::size_t>(a)][1] = 0; }
+    }
+    return keys;
+  }
+  KeyTable result{};
+  std::vector<int> used;
+  for(int a = 0; a < 10; ++a)
+    for(int slot = 0; slot < 2; ++slot) {
+      const std::string text = get(keySettingName(static_cast<Action>(a), slot));
+      int code = keys[static_cast<std::size_t>(a)][static_cast<std::size_t>(slot)];   // not written: the default
+      if(!text.empty()) {
+        code = 0;
+        if(text != "none") { const SDL_Scancode c = SDL_GetScancodeFromName(text.c_str()); code = c == SDL_SCANCODE_UNKNOWN || reservedKey(c) ? -1 : static_cast<int>(c); }
+      }
+      if(code < 0 || (code > 0 && std::find(used.begin(), used.end(), code) != used.end())) return defaultKeys();   // unreadable or doubled
+      if(code > 0) used.push_back(code);
+      result[static_cast<std::size_t>(a)][static_cast<std::size_t>(slot)] = code;
+    }
+  return result;
 }
 
 bool Keyboard::held(Action action) const
 {
-  for(const Binding& b : bindings())
-    if(b.action == action)
-      for(std::size_t i = 0; i < b.keys.size(); ++i) {
-        if(isDirection(action) && ((scheme_ == Scheme::Arrows && i != 0) || (scheme_ == Scheme::Wasd && i != 1))) continue;   // the other set is switched off
-        if(std::find(down_.begin(), down_.end(), b.keys[i]) != down_.end()) return true;
-      }
+  for(int key : keys_[static_cast<std::size_t>(action)])
+    if(key > 0 && std::find(down_.begin(), down_.end(), static_cast<SDL_Scancode>(key)) != down_.end()) return true;
   return false;
 }
 
@@ -78,10 +148,9 @@ void Keyboard::keyDown(SDL_Scancode key, bool repeat)
 {
   if(repeat) return;  // a key being held down is not a new press
   if(std::find(down_.begin(), down_.end(), key) == down_.end()) down_.push_back(key);
-  for(const Binding& b : bindings()) {
-    if(std::find(b.keys.begin(), b.keys.end(), key) == b.keys.end()) continue;
-    flip(b.action);
-  }
+  for(int a = 0; a < 10; ++a)
+    for(int k : keys_[static_cast<std::size_t>(a)])
+      if(k > 0 && static_cast<SDL_Scancode>(k) == key) { flip(static_cast<Action>(a)); break; }
 }
 
 void Keyboard::flip(Action action)
@@ -122,7 +191,7 @@ Input Keyboard::input() const
   return i;
 }
 
-std::vector<HelpLine> helpLines(const Input& current, const std::string& controller, bool softBlend, Scheme scheme, PadFamily family)
+std::vector<HelpLine> helpLines(const Input& current, const std::string& controller, bool softBlend, const KeyTable& keys, PadFamily family)
 {
   std::vector<HelpLine> lines;
   for(const Binding& b : bindings()) {
@@ -130,7 +199,7 @@ std::vector<HelpLine> helpLines(const Input& current, const std::string& control
     if(b.action == Action::LeftDifficulty) meaning += std::string("  [now ") + (current.leftDifficultyA ? "A" : "B") + "]";
     if(b.action == Action::RightDifficulty) meaning += std::string("  [now ") + (current.rightDifficultyA ? "A" : "B") + "]";
     if(b.action == Action::TvType) meaning += std::string("  [now ") + (current.blackWhite ? "B&W" : "Colour") + "]";
-    lines.push_back({keysText(b, scheme), meaning});
+    lines.push_back({keysText(keys, b.action), meaning});
   }
   lines.push_back({"Controller", controller});
   for(const HelpLine& l : padLines(family)) lines.push_back(l);

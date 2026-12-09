@@ -30,7 +30,7 @@ class Session {
     bool hdrWindows = false;
     int volume = 100;       // Stage I12
     bool muted = false;
-    controls::Scheme keyboard = controls::Scheme::Both;   // Stage I13
+    controls::KeyTable keys = controls::defaultKeys();   // C3
     controls::PadFamily pad = controls::PadFamily::PlayStation;   // Stage I14
     bool padConnected = false;
     int padCount = 0;
@@ -42,6 +42,7 @@ class Session {
   };
   void open(const controls::Input& switches, const Window& window = Window());  // the choices start where the game, the switches and the window are now
   Result key(Key key);                           // sends a key to the open menu; StartGame has been queued for the game thread when it returns
+  bool captureKey(int scancode) { return menu_.captureKey(scancode); }   // the next key for the "Change keys" page when it waits for one (Menu::capturing)
   const Menu& menu() const { return menu_; }
 
   // ---- game thread ----

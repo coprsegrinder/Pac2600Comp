@@ -2,9 +2,12 @@
 // No window code; the only SDL part is the names of the key codes, so it can be tested on its own.
 #pragma once
 
+#include <SDL3/SDL_keyboard.h>
 #include <SDL3/SDL_scancode.h>
 
+#include <array>
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -37,20 +40,24 @@ const std::vector<Binding>& bindings();
 // The first key of an action (used by the replay, which presses real keys).
 SDL_Scancode primaryKey(Action action);
 
-// Which keys steer the joystick (Stage I13, D-019): both sets (the way it has always been), only the arrow keys or only W, A, S and D. Fire, Select, Reset
-// and the switches have one set of keys whatever is chosen.
-enum class Scheme { Both, Arrows, Wasd };
-Scheme nextScheme(Scheme s, int step);        // goes round
-const char* schemeTitle(Scheme s);            // as the menu shows it
-const char* schemeSettingName(Scheme s);      // as settings.ini keeps it: both | arrows | wasd
-Scheme schemeFromSetting(const std::string& text);   // anything else is Both
-// The keys of an action as the F1 list and the menu show them for a scheme ("Up arrow / W", "Up arrow", "W").
-std::string keysText(const Binding& binding, Scheme scheme);
+// C3: the player chooses the keys. Every action has two places for a key (a scancode, 0 = none); the table is in the order of `Action`.
+using KeyTable = std::array<std::array<int, 2>, 10>;
+KeyTable defaultKeys();                                  // the keys of the table above: arrow and letter, Space and Z, F2 to F6
+std::string keyName(int scancode);                       // "none" for 0, else SDL's name ("Up", "W", "Space", "Keypad 5")
+std::string keysText(const KeyTable& keys, Action action);   // "Up, W", "Space", "none"
+const char* actionTitle(Action action);                  // as the keys page lists it: "Up", "Fire", "Select (hold)"
+bool reservedKey(int scancode);                          // Esc, Enter, F1, F7, F11, 1 to 5 and Backspace keep their jobs in the window and cannot be given to an action
+// Gives `scancode` to a place of an action. A key an action already has elsewhere changes places with it, so no key does two things and nothing becomes unbound by accident.
+// 0 empties the place. A reserved key is refused (false).
+bool bindKey(KeyTable& keys, Action action, int slot, int scancode);
+std::string keySettingName(Action action, int slot);     // "key_up", "key_up2" ... as settings.ini keeps them
+// Reads the keys back from settings.ini: key_* settings, else the old "keyboard" choice (arrows or wasd), else the defaults. Anything unreadable or doubled falls back to the default.
+KeyTable keysFromSettings(const std::function<std::string(const std::string&)>& get);
 
 class Keyboard {
 public:
-  void setScheme(Scheme scheme) { scheme_ = scheme; }
-  Scheme scheme() const { return scheme_; }
+  void setKeys(const KeyTable& keys) { keys_ = keys; }
+  const KeyTable& keys() const { return keys_; }
   void keyDown(SDL_Scancode key, bool repeat);  // repeat = the key is only being held down
   void keyUp(SDL_Scancode key);
   void releaseAll();  // the window lost focus: no key may stay "held" (the three real switches stay where they are)
@@ -61,7 +68,7 @@ public:
 private:
   bool held(Action action) const;
   std::vector<SDL_Scancode> down_;
-  Scheme scheme_ = Scheme::Both;
+  KeyTable keys_ = defaultKeys();
   bool leftA_ = false, rightA_ = false, bw_ = false;
 };
 
@@ -74,7 +81,7 @@ inline bool isPlayStation(PadFamily family) { return family == PadFamily::PlaySt
 struct HelpLine {
   std::string keys, meaning;
 };
-std::vector<HelpLine> helpLines(const Input& current, const std::string& controller = "none", bool softBlend = false, Scheme scheme = Scheme::Both,
+std::vector<HelpLine> helpLines(const Input& current, const std::string& controller = "none", bool softBlend = false, const KeyTable& keys = defaultKeys(),
                                 PadFamily family = PadFamily::PlayStation);
 
 // ---- Gamepad (Stage D11, DECISIONS.md T-D11-1) ----
