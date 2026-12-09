@@ -56,7 +56,7 @@ const std::vector<Item>& Menu::items()
 
 const std::vector<Item>& Menu::controlItems()
 {
-  static const std::vector<Item> all = {Item::KeyboardKeys, Item::RumbleMotors, Item::LightBar, Item::SwapPads, Item::AutoPause, Item::Back};
+  static const std::vector<Item> all = {Item::ControlDevice, Item::KeyboardKeys, Item::RumbleMotors, Item::LightBar, Item::SwapPads, Item::AutoPause, Item::Back};
   return all;
 }
 
@@ -154,11 +154,12 @@ Result Menu::press(Key key)
   const int count = static_cast<int>(shown().size());
   if(previewing_) { previewing_ = false; return Result::None; }  // any key brings the menu back
   if(capturing_) { capturing_ = false; note_.clear(); return Result::None; }   // a pad or menu key while waiting for a key cancels
-  if(key == Key::Escape && page_ == Page::Keys) { page_ = Page::Controls; cursor_ = 0; note_.clear(); return Result::None; }
+  if(key == Key::Escape && page_ == Page::Keys) { page_ = Page::Controls; cursor_ = 1; note_.clear(); return Result::None; }
   if(key == Key::Escape && page_ != Page::Main) { leaveSubPage(); return Result::None; }
   if(key == Key::Escape) { open_ = false; return Result::Resume; }
-  if(key == Key::Up) { cursor_ = (cursor_ + count - 1) % count; return Result::None; }
-  if(key == Key::Down) { cursor_ = (cursor_ + 1) % count; return Result::None; }
+  const auto offered = [&](int at) { return !(page_ == Page::Controls && shown()[static_cast<std::size_t>(at)] == Item::KeyboardKeys && view_ != 0); };   // a pad's buttons are fixed: Change bindings is greyed and skipped
+  if(key == Key::Up) { do cursor_ = (cursor_ + count - 1) % count; while(!offered(cursor_)); return Result::None; }
+  if(key == Key::Down) { do cursor_ = (cursor_ + 1) % count; while(!offered(cursor_)); return Result::None; }
   const int step = key == Key::Left ? -1 : 1;  // Right and Enter both move a value on
   switch(cursor()) {
     case Item::Game:
@@ -172,7 +173,8 @@ Result Menu::press(Key key)
     case Item::Achievement: return Result::None;
     case Item::Statistics: if(key == Key::Enter) { page_ = Page::Statistics; cursor_ = 0; } return Result::None;
     case Item::Stat: return Result::None;
-    case Item::KeyboardKeys: if(key == Key::Enter) { page_ = Page::Keys; cursor_ = 0; slot_ = 0; note_.clear(); } return Result::None;
+    case Item::ControlDevice: view_ = (view_ + 3 + (key == Key::Left ? -1 : 1)) % 3; return Result::None;
+    case Item::KeyboardKeys: if(key == Key::Enter && view_ == 0) { page_ = Page::Keys; cursor_ = 0; slot_ = 0; note_.clear(); } return Result::None;
     case Item::KeyRow:
       if(key == Key::Enter) { capturing_ = true; note_.clear(); }
       else slot_ = 1 - slot_;
@@ -187,7 +189,7 @@ Result Menu::press(Key key)
       else choice_.volume = std::clamp(choice_.volume + 5 * step, 0, 100);
       return Result::None;
     case Item::Mute: choice_.muted = !choice_.muted; return Result::None;
-    case Item::Back: if(key == Key::Enter) { if(page_ == Page::Keys) { page_ = Page::Controls; cursor_ = 0; note_.clear(); } else leaveSubPage(); } return Result::None;
+    case Item::Back: if(key == Key::Enter) { if(page_ == Page::Keys) { page_ = Page::Controls; cursor_ = 1; note_.clear(); } else leaveSubPage(); } return Result::None;
     case Item::Background: choice_.background = background::next(choice_.background, step); return Result::None;
     case Item::Preview: if(key == Key::Enter) previewing_ = true; return Result::None;
     case Item::Players: choice_.twoPlayers = !choice_.twoPlayers; return Result::None;
@@ -287,7 +289,8 @@ std::vector<std::string> Menu::rows() const
       case Item::Mute: std::snprintf(text, sizeof text, "Mute:    < %s >", choice_.muted ? "On" : "Off"); break;
       case Item::SoundOptions: std::snprintf(text, sizeof text, "Sound options..."); break;
       case Item::ControlOptions: std::snprintf(text, sizeof text, "Control options..."); break;
-      case Item::KeyboardKeys: std::snprintf(text, sizeof text, "Change keys..."); break;
+      case Item::ControlDevice: std::snprintf(text, sizeof text, "Device:   < %s >", view_ == 0 ? "Keyboard" : view_ == 1 ? "Xbox pad" : "PlayStation pad"); break;
+      case Item::KeyboardKeys: std::snprintf(text, sizeof text, view_ == 0 ? "Change bindings..." : "Change bindings: keyboard only"); break;
       case Item::ResetKeys: std::snprintf(text, sizeof text, "Reset keys to the usual ones"); break;
       case Item::KeyRow: {
         const auto action = static_cast<controls::Action>(index);
@@ -398,6 +401,9 @@ std::vector<std::string> Menu::explanation(int width) const
     case Item::SwapPads:
       appendSwapText(out, width, choice_.padCount);
       break;
+    case Item::ControlDevice:
+      appendControlsText(out, width, choice_.keys, false, view_, choice_.pad, choice_.padConnected, note_);
+      break;
     case Item::ControlOptions:
     case Item::RumbleMotors:
     case Item::LightBar:
@@ -407,7 +413,7 @@ std::vector<std::string> Menu::explanation(int width) const
     case Item::KeyboardKeys:
     case Item::KeyRow:
     case Item::ResetKeys:
-      appendControlsText(out, width, choice_.keys, cursor() == Item::KeyboardKeys || cursor() == Item::KeyRow || cursor() == Item::ResetKeys, choice_.pad, choice_.padConnected, note_);
+      appendControlsText(out, width, choice_.keys, cursor() == Item::KeyboardKeys || cursor() == Item::KeyRow || cursor() == Item::ResetKeys, view_, choice_.pad, choice_.padConnected, note_);
       break;
     case Item::Volume:
     case Item::Mute:

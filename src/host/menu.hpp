@@ -23,7 +23,7 @@ enum class Item { Resume, NewGame, GameOptions, Graphics, Quit,  // the main pag
                   Crt, Hdr, HdrHighlights,                 // on the "Graphics options" page, after the TV type (Stages I11 and I10)
                   Background, TvType, Preview,                     // the "Graphics options" page (Stage I7; the TV type moved there in I8)
                   SoundOptions, Volume, Mute,                      // the "Sound options" page (Stage I12): a row on the main page, then a slider and a mute button
-                  ControlOptions, KeyboardKeys, KeyRow, ResetKeys, RumbleMotors, LightBar, SwapPads, AutoPause,                    // the "Control options" page (Stage I13): a row on the main page, then the choice of keys
+                  ControlOptions, ControlDevice, KeyboardKeys, KeyRow, ResetKeys, RumbleMotors, LightBar, SwapPads, AutoPause,                    // the "Control options" page (Stage I13): a row on the main page, then the choice of keys
                   Achievements, Achievement,                       // the "Achievements" page (Stage I20): a row on the main page, then a row for each achievement
                   Statistics, Stat,                                // the "Statistics" page (Stage I21): a row on the main page, then a read-only row for each total
                   QuitNo, QuitYes,                                 // the "Really quit?" page: the safe answer first
@@ -87,6 +87,7 @@ class Menu {
   // Esc cancels, Delete empties the place, a key that keeps its job in the window (controls::reservedKey) is refused with a note. Returns true when the key was used up.
   bool capturing() const { return capturing_; }
   bool captureKey(int scancode);
+  int view() const { return view_; }                 // the device whose bindings the Control options page shows: 0 keyboard, 1 Xbox pad, 2 PlayStation pad (Left and Right on the first row)
   int keySlot() const { return slot_; }             // which of the two places of the marked action the page works on (Left and Right choose)
   const std::string& note() const { return note_; }
 
@@ -114,6 +115,7 @@ class Menu {
 
  private:
   bool capturing_ = false;
+  int view_ = 0;
   int slot_ = 0;
   std::string note_;
   void restoreDefaults();  // the choices back to the standard ones (see menu.cpp)

@@ -13,7 +13,7 @@ std::string backgroundText(background::Kind kind);                              
 void appendFrameRateText(std::vector<std::string>& out, int width, bool smoothAvailable);              // the Frame rate row
 void appendCrtText(std::vector<std::string>& out, int width, crt::Filter filter);                      // the CRT filter row
 void appendHdrText(std::vector<std::string>& out, int width, bool windowsHdr, bool slider);            // the HDR row (slider = false) and the HDR highlights row
-void appendControlsText(std::vector<std::string>& out, int width, const controls::KeyTable& keys, bool keysRow, controls::PadFamily pad,
+void appendControlsText(std::vector<std::string>& out, int width, const controls::KeyTable& keys, bool keysRow, int view, controls::PadFamily pad,
                         bool padConnected, const std::string& note = "");   // the Control options row and the Keyboard row (lists the keys and the pad's buttons)
 void appendSwapText(std::vector<std::string>& out, int width, int padCount);   // the Swap pads row: a pad each in a two-player game (C2)
 void appendFeedbackText(std::vector<std::string>& out, int width, bool padConnected);   // the Rumble row: also tells how the DualShock 4 light bar behaves (Stage I15)

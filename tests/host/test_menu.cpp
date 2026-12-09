@@ -198,10 +198,25 @@ int main()
   expect(m.cursor() == Item::Back && m.press(Key::Enter) == Result::None && m.page() == Page::Main && m.cursor() == Item::SoundOptions, "Back returns to the main page, on Sound options");
   m.press(Key::Down);
   expect(m.cursor() == Item::ControlOptions && m.press(Key::Right) == Result::None && m.page() == Page::Main, "Control options follows Sound options; Right does not open it (Stage I13)");
-  expect(m.press(Key::Enter) == Result::None && m.page() == Page::Controls && m.cursor() == Item::KeyboardKeys, "Enter opens the Control options page on the keyboard row");
-  expect(m.rows().size() == 6 && Menu::controlItems().size() == 6, "the page has the keyboard row, the vibration row (Stage I15), the light bar row, the swap pads row, the auto-pause row and Back");
+  expect(m.press(Key::Enter) == Result::None && m.page() == Page::Controls && m.cursor() == Item::ControlDevice && m.view() == 0, "Enter opens the Control options page on the Device row, the keyboard shown");
+  expect(m.rows().size() == 7 && Menu::controlItems().size() == 7, "the page has the Device row, the Change bindings row, the vibration row (Stage I15), the light bar row, the swap pads row, the auto-pause row and Back");
   expect(m.choice().keys == controls::defaultKeys(), "the usual keys at the start");
-  expect(m.rows()[0].find("Change keys") != std::string::npos, "the first row opens the Change keys page");
+  expect(m.rows()[0].find("Keyboard") != std::string::npos && m.rows()[1].find("Change bindings") != std::string::npos, "the Device row first, Change bindings under it");
+  {
+    bool listed = false;
+    for(const std::string& line : m.explanation(70)) listed = listed || line.find("Keyboard bindings now") != std::string::npos;
+    expect(listed, "the bindings of the shown device are listed as soon as the page opens");
+  }
+  m.press(Key::Right);
+  expect(m.view() == 1 && m.rows()[0].find("Xbox") != std::string::npos && m.rows()[1].find("keyboard only") != std::string::npos, "Right on Device: the Xbox pad; Change bindings is greyed");
+  m.press(Key::Down);
+  expect(m.cursor() == Item::RumbleMotors, "Down skips the greyed row");
+  m.press(Key::Up);
+  expect(m.cursor() == Item::ControlDevice, "Up skips it too");
+  m.press(Key::Right); m.press(Key::Right);
+  expect(m.view() == 0, "Right goes round Keyboard, Xbox, PlayStation");
+  m.press(Key::Down);
+  expect(m.cursor() == Item::KeyboardKeys, "Change bindings is offered again on the keyboard");
   expect(m.press(Key::Right) == Result::None && m.page() == Page::Controls, "Right does not open it");
   expect(m.press(Key::Enter) == Result::None && m.page() == Page::Keys && m.cursor() == Item::KeyRow && m.rows().size() == 12 && Menu::keyItems().size() == 12, "Enter opens the page: ten actions, Reset keys, Back");
   expect(m.rows()[0].find("Up:") != std::string::npos && m.rows()[0].find("[Up]") != std::string::npos && m.rows()[0].find("W") != std::string::npos, "the first row shows the keys of Up, the first place marked");
