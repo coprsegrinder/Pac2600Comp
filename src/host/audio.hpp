@@ -7,6 +7,8 @@
 #include <cstdint>
 #include <string>
 
+#include "chime.hpp"
+
 struct SDL_AudioStream;
 
 class AudioOutput {
@@ -43,6 +45,9 @@ public:
   // One frame's sound: 16-bit stereo, left and right interleaved, `frames` pairs.
   void push(const std::int16_t* stereo, int frames);
 
+  // G7: an achievement was earned: the chime is added to the sound pushed from now on (volume and mute apply). Callable from any thread.
+  void chime() { chimeDue_ = true; }
+
   // How much sound is waiting to be played, and how much there should be (Stage D9 runs a game frame whenever it is less).
   int queuedPairs() const { return queuedFrames(); }
   int targetPairs() const { return targetFrames_; }
@@ -66,6 +71,8 @@ private:
   Stats stats_;
   std::atomic<int> volume_{100};
   std::atomic<bool> userMuted_{false};
+  std::atomic<bool> chimeDue_{false};
+  Chime chime_;
   std::atomic<long long> underruns_{0};
   std::atomic<long long> shortfall_{0};
   long long underrunsHandled_ = 0;

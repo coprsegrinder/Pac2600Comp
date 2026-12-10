@@ -20,7 +20,7 @@ const char* rumbleSettingName(Rumble rumble);            // off | light | heavy
 Rumble rumbleFromSetting(const std::string& text);       // anything else is Off
 
 // Things the game does that are worth a pulse or a change of colour.
-enum Event : unsigned { PowerPill = 1, GhostEaten = 2, Death = 4, Wafer = 8 };
+enum Event : unsigned { PowerPill = 1, GhostEaten = 2, Death = 4, Wafer = 8, Achievement = 16 };
 
 struct Pulse {
   std::uint16_t low = 0, high = 0;   // the big and the small motor, 0..65535
@@ -34,13 +34,14 @@ background::Rgb defaultLightColour();                    // what the light bar i
 
 // The light bar's reactions, one step per game frame: yellow; while the ghosts are scared (after a power pill) blue, flashing white in the last second; a white flash
 // when a ghost is eaten; red while Pac-Man is caught. The scared time is the game's own: 320 steps' worth of frames, 160 with the difficulty switch on A (docs\F16_LEVELS.md),
-// then 64 frames of flashing.
+// then 64 frames of flashing. An achievement earned: gold and a lighter gold in turn for 1.5 s
+// (it waits behind the red).
 class LightShow {
  public:
   background::Rgb step(unsigned events, bool difficultyA);
 
  private:
-  int dying_ = 0, flash_ = 0, scared_ = 0;
+  int dying_ = 0, flash_ = 0, scared_ = 0, gold_ = 0;
 };
 
 // Finds the events by comparing the game's memory (128 bytes from $80) frame after frame: Pac-Man starting to die ($E7 bit 6), and the score of the player to play rising
@@ -59,6 +60,7 @@ class Hub {
  public:
   // game thread, after every frame; the two flags are the console's difficulty switches (A = true), the one of the player to play counts
   void gameFrame(const std::uint8_t* ram, bool leftDifficultyA, bool rightDifficultyA);
+  void celebrate() { achievement_ = true; }                // G7, any thread: an achievement was earned (taken up by the next game frame)
   unsigned takeEvents() { return pending_.exchange(0); }   // window thread: the events since the last call
   background::Rgb light() const;                           // the colour the light bar should have now
 
@@ -66,6 +68,7 @@ class Hub {
   EventWatcher watcher_;
   LightShow show_;
   std::atomic<unsigned> pending_{0};
+  std::atomic<bool> achievement_{false};
   std::atomic<std::uint32_t> colour_{0x00FFD200};
 };
 

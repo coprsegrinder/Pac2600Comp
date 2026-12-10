@@ -359,7 +359,8 @@ double playWindow(SDL_Window* window, SDL_Renderer*& renderer, const std::string
     pads.setTurn(playerTurn.load());
     const controls::PadState padNow = padDriver.update(pads, keyboard, PadMenuHooks{[&]() { return menuSession.isOpen(); }, openMenu, [&](menu::Key k) { menuPress(k, running); }},
                                                        static_cast<long long>(SDL_GetTicks()));
-    padFeedback.update(pads, feedbackHub);  achievementDriver.update(static_cast<long long>(SDL_GetTicks()));  statsDriver.update(static_cast<long long>(SDL_GetTicks()));
+    padFeedback.update(pads, feedbackHub);  if(achievementDriver.update(static_cast<long long>(SDL_GetTicks()))) { audio.chime(); feedbackHub.celebrate(); }  // G7: with the notice, a chime, a pulse and gold
+    statsDriver.update(static_cast<long long>(SDL_GetTicks()));
     const controls::Input input = controls::merge(keyboard.input(), padNow);  // keyboard and pads together
     inputBits = input.pack();
     if(input.leftDifficultyA != savedSwitches.leftDifficultyA || input.rightDifficultyA != savedSwitches.rightDifficultyA || input.blackWhite != savedSwitches.blackWhite) {

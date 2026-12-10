@@ -38,6 +38,8 @@ bool AudioOutput::open(int sampleRate, bool muted)
   muted_ = muted;
   started_ = false;
   rate_ = sampleRate;
+  chime_.setRate(sampleRate);
+  chimeDue_ = false;
 
   if(!SDL_InitSubSystem(SDL_INIT_AUDIO)) { problem_ = std::string("Sound could not start: ") + SDL_GetError(); return false; }
   audioStarted_ = true;
@@ -76,6 +78,14 @@ void AudioOutput::pad(int frames)
 void AudioOutput::push(const std::int16_t* stereo, int frames)
 {
   if(!stream_ || frames <= 0) return;
+
+  if(chimeDue_.exchange(false)) chime_.start();
+  std::vector<std::int16_t> withChime;
+  if(chime_.sounding()) {
+    withChime.assign(stereo, stereo + static_cast<std::size_t>(frames) * 2);
+    chime_.mix(withChime.data(), static_cast<std::size_t>(frames));
+    stereo = withChime.data();
+  }
 
   const int queued = queuedFrames();
   const double queuedMs = 1000.0 * queued / rate_;

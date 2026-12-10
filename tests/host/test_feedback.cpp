@@ -1,11 +1,14 @@
 // Tests for src\host\pad_feedback (Stage I15): the light bar choices and colours, the rumble pulses and the finding of the game's events in its memory.
 // Usage: test_feedback [<trace file> <power pills> <ghosts eaten>]
 //   With a trace (reference\baseline\BL-046.trace, local) the events found in the recorded game are counted and must be the number the baseline entry gives.
+#include <vector>
+#include <algorithm>
 #include <array>
 #include <cstdio>
 #include <fstream>
 #include <string>
 
+#include "../../src/host/chime.hpp"
 #include "../../src/host/pad_feedback.hpp"
 #include "../../src/host/trace.hpp"
 
@@ -192,6 +195,33 @@ int main(int argc, char** argv)
     std::printf("light bar: %d frames blue, %d white, %d red\n", blueFrames, whiteFrames, redFrames);
     expect(blueFrames > 1000 && whiteFrames > 100 && redFrames >= 4 * 130, "the light bar was blue after the power pills (cut short by deaths), white for ghosts and red for the deaths");
     expect(deaths >= drops, "every drop of the lives shown was announced by a death");
+  }
+
+  {   // G7: an achievement earned: one pulse, 1.5 s of gold, and the chime
+    expect(pulseFor(Achievement, Rumble::Heavy).ms == 270 && pulseFor(Achievement, Rumble::Light).high > 0 && pulseFor(Achievement, Rumble::Off).ms == 0, "an achievement pulses unless the rumble is off");
+    LightShow show;
+    int golds = 0, pales = 0;
+    background::Rgb c = show.step(Achievement, false);
+    for(int i = 0; i < 90; ++i) {
+      golds += c == background::Rgb{255, 170, 0};
+      pales += c == background::Rgb{255, 230, 120};
+      c = show.step(0, false);
+    }
+    expect(golds > 0 && pales > 0 && golds + pales == 90 && c == yellowLight(), "the light bar is gold for 90 frames after an achievement, then yellow");
+    Hub hub;
+    std::uint8_t ram[128] = {};
+    hub.celebrate();
+    hub.gameFrame(ram, false, false);
+    expect((hub.takeEvents() & Achievement) != 0 && hub.light() != yellowLight(), "celebrate() reaches the pad at the next game frame");
+    Chime chime;
+    chime.setRate(31440);
+    std::vector<std::int16_t> sound(31440 * 2, 0);
+    expect(!chime.sounding(), "the chime is silent until started");
+    chime.start();
+    chime.mix(sound.data(), 31440);
+    int peak = 0;
+    for(const std::int16_t v : sound) peak = std::max(peak, std::abs(static_cast<int>(v)));
+    expect(!chime.sounding() && peak > 4000 && peak < 8000 && sound[200] == sound[201], "the chime: heard on both sides, well under full scale, 0.44 s");
   }
 
   std::printf("%s (%d checks, %d failures)\n", failures == 0 ? "ALL TESTS PASSED" : "SOME TESTS FAILED", checks, failures);

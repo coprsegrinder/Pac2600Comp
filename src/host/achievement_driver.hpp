@@ -14,7 +14,7 @@ class AchievementDriver {
  public:
   explicit AchievementDriver(const std::string& settingsFile);
   void gameFrame(const std::uint8_t* ram) { watch_.gameFrame(ram); }   // game thread, after every frame
-  void update(long long nowMs);                                         // window thread, once each time round the loop: new unlocks are saved and queued for the notice
+  bool update(long long nowMs);                                         // window thread, once each time round the loop: new unlocks are saved and queued for the notice; true when there was one
   void draw(SDL_Renderer* renderer, long long nowMs);                   // the notice, over the picture and the menu
   const achievements::Progress& progress() const { return progress_; }
 

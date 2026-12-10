@@ -24,6 +24,7 @@ Pulse pulseFor(unsigned events, Rumble rumble)
   };
   if(events & Wafer) add(6, 16, 50);          // a tiny tap, felt on both strengths: Pac-Man eats a wafer about every eight frames
   if(events & PowerPill) add(8, 16, 120);     // a short tick
+  if(events & Achievement) add(9, 16, 270);   // one short pulse
   if(events & GhostEaten) add(12, 12, 220);   // a firm thump
   if(events & Death) add(16, 6, 700);         // a long low rumble
   return p;
@@ -39,11 +40,14 @@ background::Rgb LightShow::step(unsigned events, bool difficultyA)
   if(events & Death) { dying_ = kDyingFrames; scared_ = 0; flash_ = 0; }
   if(events & PowerPill) scared_ = (difficultyA ? 160 : 320) + kFlashingFrames;
   if(events & GhostEaten) flash_ = kFlashFrames;
+  if(events & Achievement) gold_ = 90;
   const background::Rgb colour = dying_ > 0 ? background::Rgb{255, 0, 0}
+                                 : gold_ > 0 ? (gold_ / 8 % 2 ? background::Rgb{255, 230, 120} : background::Rgb{255, 170, 0})
                                  : flash_ > 0 ? background::Rgb{255, 255, 255}
                                  : scared_ > kFlashingFrames ? background::Rgb{30, 60, 255}
                                  : scared_ > 0 ? (scared_ / 8 % 2 ? background::Rgb{255, 255, 255} : background::Rgb{30, 60, 255})
                                                : yellowLight();
+  if(gold_ > 0 && dying_ == 0) --gold_;
   if(dying_ > 0) --dying_;
   if(flash_ > 0) --flash_;
   if(scared_ > 0) --scared_;
@@ -75,7 +79,7 @@ unsigned EventWatcher::update(const std::uint8_t* ram)
 
 void Hub::gameFrame(const std::uint8_t* ram, bool leftDifficultyA, bool rightDifficultyA)
 {
-  const unsigned e = watcher_.update(ram);
+  const unsigned e = watcher_.update(ram) | (achievement_.exchange(false) ? static_cast<unsigned>(Achievement) : 0u);
   if(e) pending_ |= e;
   const background::Rgb c = show_.step(e, background::playerToPlay(ram) == 1 ? rightDifficultyA : leftDifficultyA);
   colour_ = (static_cast<std::uint32_t>(c.r) << 16) | (static_cast<std::uint32_t>(c.g) << 8) | c.b;

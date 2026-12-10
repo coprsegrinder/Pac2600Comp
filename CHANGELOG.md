@@ -14,6 +14,8 @@ The Git tag of a published release is `vX.Y.Z` (for example `v1.0.0`). Three old
 
 ## [Unreleased]
 
+- **An achievement earned is more than a notice (G7):** a short four-note chime (volume and mute apply), one pulse on the pad (rumble) and 1.5 seconds of gold on the light bar (light bar), as in the other Pac-Man ports.
+
 - The long explanations under the menu rows are gone (Game, Graphics, Sound and the other choosing pages show only the rows and the keys line); the box is as high and as wide as its rows need. The Controls and Change bindings pages still show the bindings, and the Achievements and Statistics pages the text of the marked entry.
 - The menu box keeps its size and place while the mark moves from row to row (it is as high as the longest explanation of the page); before, the box grew and shrank with each explanation, which moved the rows away from under the mouse pointer.
 - Mouse in the Escape menu (C7): moving over a row marks it, the left button does what Enter does (on a row that holds a value, the left half of the row steps back and the right half steps on), the right button goes back like Esc, the wheel moves the mark. The pointer shows in full screen while the menu is open. Keys and pads work as before.

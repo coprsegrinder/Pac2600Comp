@@ -7,8 +7,9 @@ namespace host {
 
 AchievementDriver::AchievementDriver(const std::string& settingsFile) : file_(settingsFile), progress_(achievements::loadProgress(settingsFile)), watch_(progress_.unlocked) {}
 
-void AchievementDriver::update(long long nowMs)
+bool AchievementDriver::update(long long nowMs)
 {
+  bool earned = false;
   if(const std::uint32_t fresh = watch_.takeNew()) {
     const std::string today = achievements::todayText();
     for(int i = 0; i < achievements::kCount; ++i)
@@ -17,11 +18,13 @@ void AchievementDriver::update(long long nowMs)
         progress_.dates[static_cast<std::size_t>(i)] = today;
         achievements::saveUnlock(file_, i, today);
         queue_.push_back(i);
+        earned = true;
       }
   }
   const long long duration = queue_.empty() ? 4500 : 2500;   // when several come together each stays a little shorter
   if(current_ >= 0 && nowMs - shownAt_ >= duration) current_ = -1;
   if(current_ < 0 && !queue_.empty()) { current_ = queue_.front(); queue_.pop_front(); shownAt_ = nowMs; }
+  return earned;
 }
 
 void AchievementDriver::draw(SDL_Renderer* renderer, long long nowMs)
