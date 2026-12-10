@@ -64,7 +64,7 @@ std::thread startPadPusher(const Options& options, const std::atomic<bool>& stop
       tap(4.2, xbox ? SDL_GAMEPAD_BUTTON_RIGHT_STICK : SDL_GAMEPAD_BUTTON_TOUCHPAD);   // the touchpad (or a press on the right stick) opens the menu
       for(int i = 0; i < 5; ++i) tap(4.6 + 0.2 * i, SDL_GAMEPAD_BUTTON_DPAD_DOWN);   // down to Control options
       tap(5.8, SDL_GAMEPAD_BUTTON_SOUTH);            // Cross: open the page
-      tap(6.1, SDL_GAMEPAD_BUTTON_DPAD_RIGHT);       // the keyboard to the arrow keys only
+      tap(6.1, SDL_GAMEPAD_BUTTON_DPAD_RIGHT);       // the Device row: the next device's bindings
       tap(6.4, SDL_GAMEPAD_BUTTON_EAST);             // Circle: back to the main page
       tap(6.8, SDL_GAMEPAD_BUTTON_GUIDE);            // the PS button closes the menu
       tap(7.4, SDL_GAMEPAD_BUTTON_NORTH);            // Triangle again: TV type back to colour
@@ -151,6 +151,7 @@ std::thread startKeyPusher(const Options& options, const std::atomic<bool>& stop
         tap(2.45, SDL_SCANCODE_ESCAPE); tap(2.5, SDL_SCANCODE_UP); tap(2.55, SDL_SCANCODE_UP);   // back to the main page (on Game options), up to New game
         tap(2.9, SDL_SCANCODE_RETURN); tap(2.95, SDL_SCANCODE_DOWN);   // New game asks first: Yes is one down
         tap(3.0, SDL_SCANCODE_RETURN);                               // go
+        plan.push_back({4.0, SDL_SCANCODE_F3, true}); plan.push_back({4.4, SDL_SCANCODE_F3, false});   // New game leaves the attract screen: Game Reset starts it
         tap(6.0, SDL_SCANCODE_ESCAPE); tap(6.5, SDL_SCANCODE_ESCAPE);  // open and close again
         tap(6.6, SDL_SCANCODE_ESCAPE);                                // Stage I7: open the menu, go to Graphics options, choose the second background on from Black (Solid colour since the Mirrored edge was removed), back, close
         for(int i = 0; i < 3; ++i) tap(6.7 + 0.1 * i, SDL_SCANCODE_DOWN);
@@ -160,7 +161,7 @@ std::thread startKeyPusher(const Options& options, const std::atomic<bool>& stop
         for(int i = 0; i < 4; ++i) tap(8.25 + 0.02 * i, SDL_SCANCODE_DOWN);
         tap(8.33, SDL_SCANCODE_RETURN); tap(8.35, SDL_SCANCODE_LEFT); tap(8.37, SDL_SCANCODE_LEFT);
         tap(8.39, SDL_SCANCODE_DOWN); tap(8.41, SDL_SCANCODE_RIGHT); tap(8.43, SDL_SCANCODE_ESCAPE);
-        tap(8.45, SDL_SCANCODE_DOWN); tap(8.47, SDL_SCANCODE_RETURN); tap(8.49, SDL_SCANCODE_RIGHT); tap(8.51, SDL_SCANCODE_ESCAPE);   // Stage I13: Control options, the keyboard to the arrow keys only, back
+        tap(8.45, SDL_SCANCODE_DOWN); tap(8.47, SDL_SCANCODE_RETURN); tap(8.49, SDL_SCANCODE_RIGHT); tap(8.51, SDL_SCANCODE_ESCAPE);   // Stage I13: Control options, the next device, back
         tap(8.53, SDL_SCANCODE_DOWN); tap(8.55, SDL_SCANCODE_RETURN); tap(8.57, SDL_SCANCODE_DOWN); tap(8.59, SDL_SCANCODE_ESCAPE);   // Stage I20: the Achievements page, one row down, back
         tap(8.61, SDL_SCANCODE_DOWN); tap(8.62, SDL_SCANCODE_RETURN); tap(8.63, SDL_SCANCODE_DOWN); tap(8.64, SDL_SCANCODE_ESCAPE);   // Stage I21: the Statistics page, one row down, back
         tap(8.66, SDL_SCANCODE_DOWN); tap(8.67, SDL_SCANCODE_DOWN); tap(8.70, SDL_SCANCODE_RETURN);   // past Restore to Quit: "Really quit?", on No

@@ -29,8 +29,8 @@ for prog in pacman2600 pacman2600_ref; do
   "$EXE" --pad-check "$P/pad.txt" "$ROM" --settings "$P/s7.ini"; check "$prog pad-check" $? 0; has "$prog pad result" "$P/pad.txt" "result=OK"
   "$EXE" --timed 10 "$P/timed.txt" "$ROM" --mute --reset-at 60 --settings "$P/s8.ini"; check "$prog timed 10 s" $? 0
   "$EXE" --state-report "$P/state.txt" --settings "$P/s5.ini"; check "$prog state-report" $? 0
-  # Stage I5: the Escape menu. No window: the menu and the game played together (34 scenarios); real window: the menu worked through the event queue.
-  "$EXE" --menu-check "$P/menu.txt" "$ROM" --settings "$P/s12.ini"; check "$prog menu-check" $? 0; has "$prog menu-check result" "$P/menu.txt" "scenarios_passed=34"
+  # Stage I5: the Escape menu. No window: the menu and the game played together (35 scenarios); real window: the menu worked through the event queue.
+  "$EXE" --menu-check "$P/menu.txt" "$ROM" --settings "$P/s12.ini"; check "$prog menu-check" $? 0; has "$prog menu-check result" "$P/menu.txt" "scenarios_passed=35"
   "$EXE" --menu-shot "$P/menu.png" "$ROM" --window 1280x960 --settings "$P/s13.ini"; check "$prog menu-shot" $? 0; has "$prog menu-shot result" "$P/menu.png.txt" "result=OK"
   "$EXE" --push-menu --timed 14 "$P/menuwin.txt" "$ROM" --mute --settings "$P/s14.ini"; check "$prog push-menu" $? 0
   # 0, or 1 when the game thread was already in the middle of a frame at the moment Escape was pressed: that frame is counted (T-I6-1, T-I9-4); never more
@@ -48,7 +48,6 @@ for prog in pacman2600 pacman2600_ref; do
   # Stage I10: the HDR rows of Game options (HDR turned off, the highlights taken from 50 to 60)
   has "$prog menu remembered HDR off" "$P/s14.ini" "hdr=off"
   has "$prog menu remembered the highlights" "$P/s14.ini" "hdr_highlights=60"
-  has "$prog control page remembered the keyboard choice" "$P/s14.ini" "keyboard=arrows"
   has "$prog sound page remembered the volume" "$P/s14.ini" "volume=90"
   has "$prog sound page remembered Mute on" "$P/s14.ini" "sound_muted=on"
   has "$prog window reports the volume and mute" "$P/s14.ini.audio.txt" "volume_percent=90"
@@ -120,7 +119,6 @@ sys.exit(0 if ok else 1)" "$P"; check "$prog frame rates give the pictures a sec
   has "$prog DualSense: the menu opened twice by its touchpad and PS button" "$P/s26.ini.audio.txt" "menu_opens=2"
   has "$prog DualSense: the light bar was set to Pac-Man yellow" "$P/s26.ini.pad.txt" "light_bar_yellow_sent=[1-9]"
   has "$prog DualSense: L1 flipped the left difficulty" "$P/s26.ini" "left_difficulty=a"
-  has "$prog DualSense: the menu chose the arrow keys" "$P/s26.ini" "keyboard=arrows"
   # Stage I18: the same as an Xbox 360 pad (XInput): LB / RB / Y, the right stick press and the Guide button for the menu, the rumble; no light bar is sent
   "$EXE" --pad-check "$P/pad_xbox.txt" "$ROM" --pad-model xbox --settings "$P/s27.ini"; check "$prog pad-check with a virtual Xbox pad" $? 0; has "$prog Xbox pad result" "$P/pad_xbox.txt" "result=OK"
   has "$prog Xbox pad is known as an Xbox pad" "$P/pad_xbox.txt" "known as a Xbox (XInput) pad: ok"
@@ -129,7 +127,6 @@ sys.exit(0 if ok else 1)" "$P"; check "$prog frame rates give the pictures a sec
   has "$prog Xbox: the menu opened twice (right stick press, Guide button)" "$P/s28.ini.audio.txt" "menu_opens=2"
   has "$prog Xbox: the game was paused while the menu was open" "$P/s28.ini.audio.txt" "menu_frames_run_while_open=[0-2]$"
   has "$prog Xbox: LB flipped the left difficulty" "$P/s28.ini" "left_difficulty=a"
-  has "$prog Xbox: the menu chose the arrow keys" "$P/s28.ini" "keyboard=arrows"
   hasnot "$prog Xbox: no light bar colour was sent in the window" "$P/s28.ini.pad.txt" "light_bar_colours_sent=[1-9]"
   printf 'rumble=strong\n' > "$P/s23.ini"
   "$EXE" --push-pad --replay baseline/BL-048.inputs --timed 16 "$P/padrumble.txt" "$ROM" --mute --settings "$P/s23.ini"; check "$prog push-pad rumble in a recorded game" $? 0
@@ -142,7 +139,6 @@ sys.exit(0 if ok else 1)" "$P"; check "$prog frame rates give the pictures a sec
   has "$prog pad: L1 flipped the left difficulty" "$P/s22.ini" "left_difficulty=a"
   has "$prog pad: R1 flipped the right difficulty" "$P/s22.ini" "right_difficulty=a"
   has "$prog pad: Triangle twice left the TV type at Colour" "$P/s22.ini" "tv_type=colour"
-  has "$prog pad: the menu chose the arrow keys" "$P/s22.ini" "keyboard=arrows"
   has "$prog pad: Quit from the menu closed the program early" "$P/s22.ini.audio.txt" "seconds=1[01]"
   # Stage I16: the CRT filter row worked round and round in the real window while "the graphics device was lost" is reported five times and the Direct3D libraries are let go of
   # (what SDL does when Direct3D removes the device): the program must go on (exit 0), make its renderer again each time, and not crash (it did, in d3d11.dll, before I16)

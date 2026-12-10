@@ -224,6 +224,7 @@ static bool controlsShot(SDL_Renderer* renderer, menu::Menu& menu, const menu::C
   menu.open(pad);
   for(int i = 0; i < 10 && menu.cursor() != menu::Item::ControlOptions; ++i) menu.press(menu::Key::Down);
   menu.press(menu::Key::Enter);
+  for(int i = 0; i < 3 && menu.view() != (xbox ? 1 : 2); ++i) menu.press(menu::Key::Right);  // the Device row: show the pad, whose button symbols are looked for
   drawMenu(renderer, menu);
   SDL_Surface* shot = SDL_RenderReadPixels(renderer, nullptr);
   if(!shot) { report << "result=cannot read window pixels\n"; return false; }
