@@ -7,6 +7,7 @@
 #include <string>
 
 #include "../../src/host/menu.hpp"
+#include "../../src/host/resolutions.hpp"
 #include "../../src/host/menu_session.hpp"
 
 using namespace menu;
@@ -126,6 +127,26 @@ int main()
   expect(m.choice().frameCounter, "Right: the counter is on");
   m.press(Key::Left);
   expect(!m.choice().frameCounter, "and off again");
+  m.press(Key::Down);
+  expect(m.cursor() == Item::DisplayMode && !m.choice().fullscreen, "the display mode row follows the frame counter (P2), a window at the start");
+  m.press(Key::Right);
+  expect(m.choice().fullscreen, "Right: borderless fullscreen");
+  m.press(Key::Left);
+  expect(!m.choice().fullscreen, "and a window again");
+  m.press(Key::Down);
+  expect(m.cursor() == Item::Resolution && m.choice().windowW == 0, "the resolution row follows the display mode (a window of a size of its own at the start)");
+  m.press(Key::Right);
+  expect(m.choice().windowW == 640 && m.choice().windowH == 480, "Right from a size of its own: the first of the 20 sizes");
+  m.press(Key::Left);
+  expect(m.choice().windowW == 5120 && m.choice().windowH == 2160, "Left goes round to the last (21:9)");
+  m.press(Key::Enter);
+  expect(m.choice().windowW == 640, "Enter goes on round");
+  m.press(Key::Left); m.press(Key::Right);
+  expect(menu::kResolutionCount == 20 && menu::resolutionIndex(1920, 1080) == 8 && menu::resolutionIndex(1000, 700) == -1, "the list has the 20 sizes of the standard order");
+  m.press(Key::Up); m.press(Key::Right);
+  expect(m.choice().fullscreen, "fullscreen on");
+  m.press(Key::Down); m.press(Key::Right);
+  expect(!m.choice().fullscreen && m.choice().windowW == 800, "a size from the list leaves fullscreen");
   m.press(Key::Down);   // Background
   m.press(Key::Down); m.press(Key::Right);
   expect(m.cursor() == Item::TvType && m.choice().blackWhite, "TV type is on the Graphics options page: black and white");

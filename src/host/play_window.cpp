@@ -207,10 +207,17 @@ double playWindow(SDL_Window* window, SDL_Renderer*& renderer, const std::string
   long long menuOpenedAtFrame = 0, menuFramesRun = 0;  // frames the game ran while the menu was open (must be 0; read for the --push-menu report)
   int menuOpens = 0;
   auto framesNow = [&]() { std::lock_guard<std::mutex> guard(lock); return sharedFrame; };
+  int appliedW = 0, appliedH = 0;   // the window size the menu last showed or chose
   auto openMenu = [&]() {
     keyboard.releaseAll();  // no direction may stay held while the game is stopped
+    int openW = tracker.state.area.w, openH = tracker.state.area.h, deskW = 0, deskH = 0;   // P2: the window's own size (the remembered one while in fullscreen) and the screen's
+    if(!tracker.state.fullscreen) SDL_GetWindowSize(window, &openW, &openH);
+    SDL_Rect desk{};
+    if(SDL_GetDisplayBounds(SDL_GetDisplayForWindow(window), &desk)) { deskW = desk.w; deskH = desk.h; }
     menuSession.open(keyboard.input(), menu::Session::Window{screen.backgroundKind, rate, counterOn, emulator.smoothAvailable(), screen.crt, hdrWanted, hdrPercent, screenState.hdrOn,
-                                                                       volumePercent, soundMuted, keyboard.keys(), pads.family(), pads.count() > 0, pads.count(), padFeedback.rumble(), padFeedback.lightBar(), achievementDriver.progress(), statsDriver.totals(), autoPauseOn});
+                                                                       volumePercent, soundMuted, keyboard.keys(), pads.family(), pads.count() > 0, pads.count(), padFeedback.rumble(), padFeedback.lightBar(), achievementDriver.progress(), statsDriver.totals(), autoPauseOn,
+                                                                       tracker.state.fullscreen, openW, openH, deskW, deskH});
+    appliedW = openW; appliedH = openH;
     menuOpenedAtFrame = framesNow();
     ++menuOpens;
   };
@@ -224,6 +231,12 @@ double playWindow(SDL_Window* window, SDL_Renderer*& renderer, const std::string
         settings::set(options.settingsFile, "background", background::settingName(c.background));
       }
       auto remember = [&](const char* key, const std::string& value) { settings::set(options.settingsFile, key, value); };   // every choice takes effect at once and is remembered
+      if(c.fullscreen != tracker.state.fullscreen) setFullscreen(window, tracker, c.fullscreen);   // P2: Display mode (saved with the window state when the program closes)
+      if(c.windowW != appliedW || c.windowH != appliedH) {   // P2: a size from the Resolution row
+        appliedW = c.windowW; appliedH = c.windowH;
+        SDL_SetWindowSize(window, appliedW, appliedH);
+        SDL_SetWindowPosition(window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
+      }
       if(c.crt != screen.crt) { screen.crt = c.crt; remember("crt_filter", crt::settingName(screen.crt)); }
       if(c.hdr != hdrWanted) { hdrWanted = c.hdr; remember("hdr", hdrWanted ? "on" : "off"); adaptToHdr(); }
       if(c.hdrStrength != hdrPercent) { hdrPercent = c.hdrStrength; remember("hdr_highlights", std::to_string(hdrPercent)); updateSmoothWanted(); }

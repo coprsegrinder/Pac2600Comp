@@ -1,5 +1,6 @@
 // The Escape menu: the choices, their keys, their explanations and the presses that start a game (Stage I5, T-I5-1).
 #include "menu.hpp"
+#include "resolutions.hpp"
 
 #include "menu_text.hpp"
 
@@ -123,7 +124,7 @@ const std::vector<Item>& Menu::gameItems()
 
 const std::vector<Item>& Menu::graphicsItems()
 {
-  static const std::vector<Item> all = {Item::FrameRate, Item::FrameCounter, Item::Background, Item::TvType, Item::Crt, Item::Hdr, Item::HdrHighlights, Item::Preview, Item::AutoPause, Item::Back};
+  static const std::vector<Item> all = {Item::FrameRate, Item::FrameCounter, Item::DisplayMode, Item::Resolution, Item::Background, Item::TvType, Item::Crt, Item::Hdr, Item::HdrHighlights, Item::Preview, Item::AutoPause, Item::Back};
   return all;
 }
 
@@ -168,7 +169,7 @@ bool Menu::pointerMove(int row)
 static bool holdsValue(Item item)
 {
   switch(item) {
-    case Item::Game: case Item::Players: case Item::LeftDifficulty: case Item::RightDifficulty: case Item::FrameRate: case Item::FrameCounter:
+    case Item::Game: case Item::Players: case Item::LeftDifficulty: case Item::RightDifficulty: case Item::FrameRate: case Item::FrameCounter: case Item::DisplayMode: case Item::Resolution:
     case Item::Crt: case Item::Hdr: case Item::HdrHighlights: case Item::Background: case Item::TvType: case Item::Volume: case Item::Mute:
     case Item::ControlDevice: case Item::RumbleMotors: case Item::LightBar: case Item::AutoPause: return true;
     default: return false;
@@ -236,6 +237,14 @@ Result Menu::press(Key key)
       while(!choice_.smoothAvailable && framerate::smooth(choice_.frameRate));   // a program without smooth motion goes round 30 and 60 only
       return Result::None;
     case Item::FrameCounter: choice_.frameCounter = !choice_.frameCounter; return Result::None;
+    case Item::DisplayMode: choice_.fullscreen = !choice_.fullscreen; return Result::None;
+    case Item::Resolution: {   // every size of the list in turn, round; a size from the list makes the window that size (and leaves fullscreen)
+      const int now = resolutionIndex(choice_.windowW, choice_.windowH);
+      const int next = now < 0 ? (step < 0 ? kResolutionCount - 1 : 0) : (now + step + kResolutionCount) % kResolutionCount;
+      choice_.windowW = kResolutions[next].w; choice_.windowH = kResolutions[next].h;
+      choice_.fullscreen = false;
+      return Result::None;
+    }
     case Item::Crt: choice_.crt = crt::next(choice_.crt, step); return Result::None;
     case Item::Hdr: choice_.hdr = !choice_.hdr; return Result::None;
     case Item::HdrHighlights:   // a slider in steps of 5; Left and Right stop at the ends, Enter goes round
@@ -307,6 +316,14 @@ std::vector<std::string> Menu::rows() const
       case Item::RightDifficulty: std::snprintf(text, sizeof text, "Right difficulty: < %c >", choice_.rightA ? 'A' : 'B'); break;
       case Item::FrameRate: std::snprintf(text, sizeof text, "Frame rate:       < %s >", framerate::title(choice_.frameRate)); break;
       case Item::FrameCounter: std::snprintf(text, sizeof text, "Frame counter:    < %s >", choice_.frameCounter ? "On" : "Off"); break;
+      case Item::DisplayMode: std::snprintf(text, sizeof text, "Display mode:    < %s >", choice_.fullscreen ? "Borderless fullscreen" : "Windowed"); break;
+      case Item::Resolution: {
+        const int now = resolutionIndex(choice_.windowW, choice_.windowH);
+        if(choice_.fullscreen) std::snprintf(text, sizeof text, "Resolution:      < %d x %d >", choice_.desktopW, choice_.desktopH);
+        else if(now >= 0) std::snprintf(text, sizeof text, "Resolution:      < %d x %d (%s) >", kResolutions[now].w, kResolutions[now].h, kResolutions[now].ratio);
+        else std::snprintf(text, sizeof text, "Resolution:      < %d x %d (window) >", choice_.windowW, choice_.windowH);
+        break;
+      }
       case Item::Crt: std::snprintf(text, sizeof text, "CRT filter:   < %s >", crt::title(choice_.crt)); break;
       case Item::Hdr: std::snprintf(text, sizeof text, "HDR:              < %s >", choice_.hdr ? "On" : "Off"); break;
       case Item::HdrHighlights: {
@@ -426,6 +443,12 @@ std::vector<std::string> Menu::explanation(int width) const
       break;
     case Item::FrameRate:
       appendFrameRateText(out, width, choice_.smoothAvailable);
+      break;
+    case Item::DisplayMode:
+      paragraph("A window you can resize and move, or the picture over the whole screen without a frame (Alt+Enter also switches).");
+      break;
+    case Item::Resolution:
+      paragraph("The size of the window: 20 sizes in four shapes (4:3, 16:9, 16:10, 21:9). A choice puts the game in a window of that size. In fullscreen the row shows the size of the screen.");
       break;
     case Item::FrameCounter:
       paragraph("Shows a small counter in the top left corner of the window: how many different pictures are shown each second. Nothing else changes.");

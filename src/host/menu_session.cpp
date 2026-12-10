@@ -31,6 +31,8 @@ void Session::open(const controls::Input& switches, const Window& window)
   now.progress = window.progress;
   now.totals = window.totals;
   now.autoPause = window.autoPause;
+  now.fullscreen = window.fullscreen;
+  now.windowW = window.windowW; now.windowH = window.windowH; now.desktopW = window.desktopW; now.desktopH = window.desktopH;
   menu_.open(now);
   open_ = true;
 }

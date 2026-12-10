@@ -85,7 +85,7 @@ std::string scenario(const std::string& name, const std::vector<std::uint8_t>& r
   run.session.key(Key::Down);
   if(leftA) run.session.key(Key::Right);
   run.session.key(Key::Escape);  // back to the main page, on Game options
-  run.session.key(Key::Down); run.session.key(Key::Enter); run.session.key(Key::Down); run.session.key(Key::Down); run.session.key(Key::Down);  // Graphics options (the frame rate, the frame counter, the background), TV type
+  run.session.key(Key::Down); run.session.key(Key::Enter); for(int i = 0; i < 5; ++i) run.session.key(Key::Down);  // Graphics options (the frame rate, the frame counter, the display mode, the resolution, the background), TV type
   if(blackWhite) run.session.key(Key::Enter);
   run.session.key(Key::Escape);
   run.session.key(Key::Up); run.session.key(Key::Up);  // Game options, New game

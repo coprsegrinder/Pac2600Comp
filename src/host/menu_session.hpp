@@ -39,6 +39,8 @@ class Session {
     achievements::Progress progress;                   // Stage I20
     stats::Totals totals;                              // Stage I21
     bool autoPause = false;
+    bool fullscreen = false;                           // P2
+    int windowW = 0, windowH = 0, desktopW = 0, desktopH = 0;
   };
   void open(const controls::Input& switches, const Window& window = Window());  // the choices start where the game, the switches and the window are now
   Result key(Key key);
