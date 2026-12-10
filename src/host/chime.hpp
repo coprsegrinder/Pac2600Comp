@@ -1,5 +1,5 @@
 // G7: the chime of an achievement: C6, E6, G6, C7, 80 ms each with a quick attack and a decay, the last one ringing on, 0.44 s in all (the same chime in all five ports).
-// Mixed into the game's sound before the volume and the mute, so that both apply to it. Starting it again starts it from the beginning. No window code.
+// Louder here than in the other ports: the 2600's own sound covers a quieter one. Mixed into the game's sound before the volume and the mute, so that both apply to it. Starting it again starts it from the beginning. No window code.
 #pragma once
 
 #include <algorithm>
@@ -27,7 +27,7 @@ public:
       const std::size_t k = std::min<std::size_t>(at_ / note_, 3);
       const double local = static_cast<double>(at_ - k * note_);
       const double envelope = (local < attack ? local / attack : 1.0) * std::exp(-local / ((k == 3 ? 0.07 : 0.045) * rate_));
-      const double v = std::floor(0.22 * 32767.0 * envelope * std::sin(2.0 * kPi * kHz[k] * static_cast<double>(at_) / rate_) + 0.5);
+      const double v = std::floor(0.55 * 32767.0 * envelope * std::sin(2.0 * kPi * kHz[k] * static_cast<double>(at_) / rate_) + 0.5);
       for(std::size_t c = 0; c < 2; ++c) stereo[2 * i + c] = static_cast<std::int16_t>(std::clamp(stereo[2 * i + c] + v, -32768.0, 32767.0));
     }
   }

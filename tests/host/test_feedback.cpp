@@ -221,7 +221,7 @@ int main(int argc, char** argv)
     chime.mix(sound.data(), 31440);
     int peak = 0;
     for(const std::int16_t v : sound) peak = std::max(peak, std::abs(static_cast<int>(v)));
-    expect(!chime.sounding() && peak > 4000 && peak < 8000 && sound[200] == sound[201], "the chime: heard on both sides, well under full scale, 0.44 s");
+    expect(!chime.sounding() && peak > 12000 && peak < 20000 && sound[200] == sound[201], "the chime: heard on both sides, loud but under full scale, 0.44 s");
   }
 
   std::printf("%s (%d checks, %d failures)\n", failures == 0 ? "ALL TESTS PASSED" : "SOME TESTS FAILED", checks, failures);
