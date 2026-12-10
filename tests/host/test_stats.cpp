@@ -139,6 +139,7 @@ int main(int argc, char** argv)
   {
     const std::string file = "test_stats_scratch.ini";
     std::remove(file.c_str());
+    expect(loadTotals(file) == Totals(), "with no save data every total is zero");
     settings::set(file, "volume", "80");
     expect(loadTotals(file) == Totals(), "nothing is counted in a new file");
     Totals a;
