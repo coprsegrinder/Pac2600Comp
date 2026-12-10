@@ -32,7 +32,7 @@ One of the CRT filters (CRT-Lottes, chosen in the menu under Graphics options), 
 |---|---|
 | ![The maze with the CRT filter off: sharp square pixels](docs/images/crt-off.png) | ![The same maze through the CRT-Lottes filter: curved glass, scan lines and glow](docs/images/crt-lottes.png) |
 
-The menu (Esc) pauses the game. Its Game options page (game 1 to 8, players, difficulty switches, frame rate) and its Graphics options page (background, TV type, CRT filter, HDR):
+The menu (Esc) pauses the game. Its Game options page (game 1 to 8, players, difficulty switches) and its Graphics options page (frame rate, frame counter, background, TV type, CRT filter, HDR):
 
 ![The Esc menu on its Game options page, with the table of the eight games](docs/images/menu-game-options.png)
 
@@ -90,7 +90,7 @@ The pad layouts are shown in the game too (F1, and the menu's Control options). 
 
 ## The menu (Esc)
 
-Resume; New game (asks first, then switches the console off and on and shows the attract screen with the game you chose in Game options; press F3 to play it); **Game options** (game 1 to 8, one or two players, the two difficulty switches, frame rate, frame counter); **Graphics options** (background, TV type, CRT filter, HDR); **Sound options** (volume, mute); **Control options** (change keys, vibration, light bar, swap pads); **Achievements** (the 14 of the RetroAchievements set, worked out offline); **Statistics** (games, time, high score and more, kept between runs); Quit. Each row explains itself in the menu.
+Resume; New game (asks first, then switches the console off and on and shows the attract screen with the game you chose in Game options; press F3 to play it); **Game options** (game 1 to 8, one or two players, the two difficulty switches); **Graphics options** (frame rate, frame counter, background, TV type, CRT filter, HDR); **Sound options** (volume, mute); **Control options** (change keys, vibration, light bar, swap pads); **Achievements** (the 14 of the RetroAchievements set, worked out offline); **Statistics** (games, time, high score and more, kept between runs); Quit. Each row explains itself in the menu.
 
 ## Recording a game
 

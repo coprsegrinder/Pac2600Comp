@@ -142,18 +142,19 @@ std::thread startKeyPusher(const Options& options, const std::atomic<bool>& stop
         tap(1.7, SDL_SCANCODE_RIGHT); tap(1.8, SDL_SCANCODE_RIGHT);  // game 3
         tap(1.85, SDL_SCANCODE_DOWN);                                // the Players row stays at one player (Stage I6)
         tap(1.9, SDL_SCANCODE_DOWN); tap(2.0, SDL_SCANCODE_RIGHT);  // left difficulty to A
-        tap(2.05, SDL_SCANCODE_DOWN); tap(2.1, SDL_SCANCODE_DOWN); tap(2.15, SDL_SCANCODE_RIGHT);  // Stage I9.5: the frame rate one step on (75; 30 in the reference program)
-        tap(2.2, SDL_SCANCODE_DOWN); tap(2.25, SDL_SCANCODE_RIGHT);                                // and the frame counter on
-        tap(2.27, SDL_SCANCODE_ESCAPE); tap(2.29, SDL_SCANCODE_DOWN); tap(2.31, SDL_SCANCODE_RETURN);   // Stage I10: to the Graphics options page
-        tap(2.33, SDL_SCANCODE_DOWN); tap(2.34, SDL_SCANCODE_DOWN); tap(2.36, SDL_SCANCODE_DOWN); tap(2.37, SDL_SCANCODE_RIGHT);   // past the TV type and the CRT filter, HDR off
-        tap(2.39, SDL_SCANCODE_DOWN); tap(2.41, SDL_SCANCODE_RIGHT); tap(2.43, SDL_SCANCODE_RIGHT);    // and the highlights 10 more (60)
+        tap(2.05, SDL_SCANCODE_ESCAPE); tap(2.07, SDL_SCANCODE_DOWN); tap(2.09, SDL_SCANCODE_RETURN);   // back to the main page (on Game options), down to Graphics options and in: the frame rate is the first row
+        tap(2.11, SDL_SCANCODE_RIGHT);                                                                  // Stage I9.5: the frame rate one step on (75; 30 in the reference program)
+        tap(2.13, SDL_SCANCODE_DOWN); tap(2.15, SDL_SCANCODE_RIGHT);                                    // and the frame counter on
+        for(int i = 0; i < 4; ++i) tap(2.17 + 0.02 * i, SDL_SCANCODE_DOWN);                             // past the background, the TV type and the CRT filter, to HDR
+        tap(2.25, SDL_SCANCODE_RIGHT);                                                                  // HDR off
+        tap(2.27, SDL_SCANCODE_DOWN); tap(2.29, SDL_SCANCODE_RIGHT); tap(2.31, SDL_SCANCODE_RIGHT);    // and the highlights 10 more (60)
         tap(2.45, SDL_SCANCODE_ESCAPE); tap(2.5, SDL_SCANCODE_UP); tap(2.55, SDL_SCANCODE_UP);   // back to the main page (on Game options), up to New game
         tap(2.9, SDL_SCANCODE_RETURN); tap(2.95, SDL_SCANCODE_DOWN);   // New game asks first: Yes is one down
         tap(3.0, SDL_SCANCODE_RETURN);                               // go
         tap(6.0, SDL_SCANCODE_ESCAPE); tap(6.5, SDL_SCANCODE_ESCAPE);  // open and close again
         tap(6.6, SDL_SCANCODE_ESCAPE);                                // Stage I7: open the menu, go to Graphics options, choose the second background on from Black (Solid colour since the Mirrored edge was removed), back, close
         for(int i = 0; i < 3; ++i) tap(6.7 + 0.1 * i, SDL_SCANCODE_DOWN);
-        tap(7.4, SDL_SCANCODE_RETURN); tap(7.5, SDL_SCANCODE_RIGHT); tap(7.6, SDL_SCANCODE_RIGHT);
+        tap(7.4, SDL_SCANCODE_RETURN); tap(7.42, SDL_SCANCODE_DOWN); tap(7.44, SDL_SCANCODE_DOWN); tap(7.5, SDL_SCANCODE_RIGHT); tap(7.6, SDL_SCANCODE_RIGHT);   // (past the frame rate and the counter, to the background)
         tap(7.7, SDL_SCANCODE_ESCAPE); tap(7.8, SDL_SCANCODE_ESCAPE);
         tap(8.2, SDL_SCANCODE_ESCAPE);   // Stage I12: the Sound options page (4 rows down), the volume two steps down (90), Mute on, back to the main page
         for(int i = 0; i < 4; ++i) tap(8.25 + 0.02 * i, SDL_SCANCODE_DOWN);
@@ -171,7 +172,7 @@ std::thread startKeyPusher(const Options& options, const std::atomic<bool>& stop
         tap(1.0, SDL_SCANCODE_ESCAPE);
         for(int i = 0; i < 3; ++i) tap(1.3 + 0.1 * i, SDL_SCANCODE_DOWN);
         tap(1.8, SDL_SCANCODE_RETURN);
-        tap(2.0, SDL_SCANCODE_DOWN); tap(2.1, SDL_SCANCODE_DOWN);
+        tap(2.0, SDL_SCANCODE_DOWN); tap(2.1, SDL_SCANCODE_DOWN); tap(2.2, SDL_SCANCODE_DOWN); tap(2.3, SDL_SCANCODE_DOWN);   // past the frame rate, the counter, the background and the TV type
         for(int i = 0; i < 14; ++i) tap(2.6 + 0.7 * i, SDL_SCANCODE_RIGHT);
         for(int i = 0; i < 6; ++i) tap(12.6 + 0.7 * i, SDL_SCANCODE_LEFT);
         tap(17.2, SDL_SCANCODE_ESCAPE); tap(17.6, SDL_SCANCODE_ESCAPE);   // back to the game

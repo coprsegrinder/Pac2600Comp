@@ -117,13 +117,13 @@ const std::vector<Item>& Menu::soundItems()
 
 const std::vector<Item>& Menu::gameItems()
 {
-  static const std::vector<Item> all = {Item::Game, Item::Players, Item::LeftDifficulty, Item::RightDifficulty, Item::FrameRate, Item::FrameCounter, Item::Back};
+  static const std::vector<Item> all = {Item::Game, Item::Players, Item::LeftDifficulty, Item::RightDifficulty, Item::Back};
   return all;
 }
 
 const std::vector<Item>& Menu::graphicsItems()
 {
-  static const std::vector<Item> all = {Item::Background, Item::TvType, Item::Crt, Item::Hdr, Item::HdrHighlights, Item::Preview, Item::AutoPause, Item::Back};
+  static const std::vector<Item> all = {Item::FrameRate, Item::FrameCounter, Item::Background, Item::TvType, Item::Crt, Item::Hdr, Item::HdrHighlights, Item::Preview, Item::AutoPause, Item::Back};
   return all;
 }
 

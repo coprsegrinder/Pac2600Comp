@@ -100,9 +100,13 @@ int main()
   expect(!m.choice().leftA, "and back to B");
   m.press(Key::Down); m.press(Key::Enter);
   expect(m.choice().rightA, "Enter also moves a value on (right difficulty to A)");
-  expect(m.cursor() == Item::RightDifficulty, "the right difficulty is followed by the frame rate and the frame counter (Stage I9.5)");
+  expect(m.cursor() == Item::RightDifficulty, "the right difficulty is the last row before Back (the frame rate and the frame counter are on the Graphics options page)");
   m.press(Key::Down);
-  expect(m.cursor() == Item::FrameRate && m.choice().frameRate == framerate::Rate::Fps60, "the frame rate row starts at 60");
+  expect(m.cursor() == Item::Back && m.press(Key::Right) == Result::None && m.page() == Page::GameOptions, "Right on Back does nothing");
+  expect(m.press(Key::Enter) == Result::None && m.page() == Page::Main && m.cursor() == Item::GameOptions, "Enter on Back returns to the main page, on Game options");
+  m.press(Key::Down);
+  expect(m.cursor() == Item::Graphics && m.press(Key::Enter) == Result::None && m.page() == Page::Graphics, "the Graphics options page");
+  expect(m.cursor() == Item::FrameRate && m.choice().frameRate == framerate::Rate::Fps60, "the frame rate is the first row of the Graphics options page, at 60");
   m.press(Key::Right);
   expect(m.choice().frameRate == framerate::Rate::Fps75, "Right: 75");
   m.press(Key::Right); m.press(Key::Right); m.press(Key::Right);
@@ -122,11 +126,7 @@ int main()
   expect(m.choice().frameCounter, "Right: the counter is on");
   m.press(Key::Left);
   expect(!m.choice().frameCounter, "and off again");
-  m.press(Key::Down);
-  expect(m.cursor() == Item::Back && m.press(Key::Right) == Result::None && m.page() == Page::GameOptions, "Right on Back does nothing");
-  expect(m.press(Key::Enter) == Result::None && m.page() == Page::Main && m.cursor() == Item::GameOptions, "Enter on Back returns to the main page, on Game options");
-  m.press(Key::Down);
-  expect(m.cursor() == Item::Graphics && m.press(Key::Enter) == Result::None && m.page() == Page::Graphics, "the Graphics options page");
+  m.press(Key::Down);   // Background
   m.press(Key::Down); m.press(Key::Right);
   expect(m.cursor() == Item::TvType && m.choice().blackWhite, "TV type is on the Graphics options page: black and white");
   m.press(Key::Down);
@@ -368,8 +368,7 @@ int main()
   Choice limited;
   limited.smoothAvailable = false;
   m.open(limited);
-  m.press(Key::Down); m.press(Key::Down); m.press(Key::Enter);
-  m.press(Key::Down); m.press(Key::Down); m.press(Key::Down); m.press(Key::Down);
+  m.press(Key::Down); m.press(Key::Down); m.press(Key::Down); m.press(Key::Enter);
   expect(m.cursor() == Item::FrameRate && m.choice().frameRate == framerate::Rate::Fps60, "the frame rate row of a program without smooth motion starts at 60");
   m.press(Key::Right);
   expect(m.choice().frameRate == framerate::Rate::Fps30, "60 goes round to 30, past the smooth ones");
@@ -382,8 +381,7 @@ int main()
     for(const bool smoothAvailable : {true, false}) {
       Session session(true);
       session.open(controls::Input{}, Session::Window{background::Kind::Black, Rate::Fps60, false, smoothAvailable});
-      session.key(Key::Down); session.key(Key::Down); session.key(Key::Enter);                        // Game options
-      session.key(Key::Down); session.key(Key::Down); session.key(Key::Down); session.key(Key::Down);   // the frame rate row
+      session.key(Key::Down); session.key(Key::Down); session.key(Key::Down); session.key(Key::Enter);   // Graphics options: the frame rate is the first row
       std::string seen;
       for(int i = 0; i < 7; ++i) {
         seen += std::string(framerate::settingName(session.menu().choice().frameRate)) + " ";

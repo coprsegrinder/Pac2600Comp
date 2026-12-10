@@ -105,7 +105,7 @@ struct Screen {
 bool layoutCheck(SDL_Renderer* renderer, const std::string& pngPath, const std::string& romPath, const View& view, int resetAt = -1);
 
 // The pictures-a-second counter in the top left corner (Game options, Stage I9.5): the frame rate chosen and how many different pictures are shown a second.
-void drawFrameCounter(SDL_Renderer* renderer, framerate::Rate rate, double picturesPerSecond);
+void drawFrameCounter(SDL_Renderer* renderer, double picturesPerSecond);
 
 // The F1 list, drawn over the picture with SDL's built-in text.
 void drawHelp(SDL_Renderer* renderer, const controls::Input& current, const std::string& controller, bool softBlend = false,

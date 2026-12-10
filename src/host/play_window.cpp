@@ -404,7 +404,7 @@ double playWindow(SDL_Window* window, SDL_Renderer*& renderer, const std::string
       picturesAtMark = picturesShown;
       markAt = t;
     }
-    if(counterOn) drawFrameCounter(renderer, rate, picturesPerSecond);
+    if(counterOn) drawFrameCounter(renderer, picturesPerSecond);
     const Uint64 beforePresent = SDL_GetTicksNS();
     SDL_RenderPresent(renderer);
     ++presents;
