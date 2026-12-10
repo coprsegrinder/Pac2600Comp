@@ -70,7 +70,6 @@ Some antivirus programs distrust any new unsigned program; a fingerprint that ma
 | F4 | TV type: Colour / Black and white |
 | F5 / F6 | Left / right difficulty switch A / B |
 | F7 | Soft glow on / off (off = as on a real TV) |
-| 1 2 3 4 5 | Picture: Sharp, Fill, TV frame, Game area, Framed (5 is the default) |
 | Alt + Enter | Fullscreen on / off |
 | F1 | Show or hide this list in the game |
 | Esc | Open or close the menu (the game pauses while it is open) |
@@ -90,7 +89,7 @@ The pad layouts are shown in the game too (F1, and the menu's Control options). 
 
 ## The menu (Esc)
 
-Resume; New game (asks first, then switches the console off and on and shows the attract screen with the game you chose in Game options; press F3 to play it); **Game options** (game 1 to 8, one or two players, the two difficulty switches); **Graphics options** (frame rate, frame counter, display mode, resolution (the same 20 window sizes as the other ports), background, TV type, CRT filter, HDR); **Sound options** (volume, mute, output filter: Off, the sound as the game makes it; Soft, less hard-edged high notes; Warm, like a small TV speaker); **Control options** (change keys, vibration, light bar, swap pads); **Achievements** (the 14 of the RetroAchievements set, worked out offline); **Statistics** (games, time, high score and more, kept between runs); Quit. Each row explains itself in the menu.
+Resume; New game (asks first, then switches the console off and on and shows the attract screen with the game you chose in Game options; press F3 to play it); **Game options** (game 1 to 8, one or two players, the two difficulty switches); **Graphics options** (frame rate, frame counter, display mode, resolution (the same 20 window sizes as the other ports), scaling (Fill, as large as fits, or Sharp, whole steps), background, TV type, CRT filter, HDR); **Sound options** (volume, mute, output filter: Off, the sound as the game makes it; Soft, less hard-edged high notes; Warm, like a small TV speaker); **Control options** (change keys, vibration, light bar, swap pads); **Achievements** (the 14 of the RetroAchievements set, worked out offline); **Statistics** (games, time, high score and more, kept between runs); Quit. Each row explains itself in the menu.
 
 ## Recording a game
 

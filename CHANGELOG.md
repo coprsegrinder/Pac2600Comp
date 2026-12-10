@@ -14,6 +14,7 @@ The Git tag of a published release is `vX.Y.Z` (for example `v1.0.0`). Three old
 
 ## [Unreleased]
 
+- **Scaling (Graphics options):** Fill (standard) or Sharp (whole-number steps), remembered between runs; it replaces the picture keys 1 to 5.
 - **Output filter (Sound options):** Off (standard), Soft or Warm, remembered between runs, as in the other Pac-Man ports.
 - **An achievement earned is more than a notice (G7):** a short four-note chime (volume and mute apply), one pulse on the pad (rumble) and 1.5 seconds of gold on the light bar (light bar), as in the other Pac-Man ports.
 

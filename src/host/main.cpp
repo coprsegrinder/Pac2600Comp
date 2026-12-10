@@ -32,7 +32,7 @@
 //                                               write every frame's input to <file> when the window closes / play such a
 //                                               file back instead of the keyboard (Stage D13)
 //        (window mode: F1 = list of keys; arrows/WASD, Space, F2, F3, F5, F6 play the game (controls.cpp);
-//         keys 1, 2, 3, 4, 5 = Sharp, Fill, TV frame, Game area, Framed; Alt+Enter = fullscreen on/off;
+//         the menu's Scaling row = Sharp or Fill; Alt+Enter = fullscreen on/off;
 //         the window can be resized; its size, place and fullscreen are remembered in settings.ini)
 //        pacman2600 --headless <png> [rom_file] [--frames N] [--save-frame N] [--raw <file>] [--fingerprints <csv>]
 //                   [--settings <ini>] [--roms-dir <dir>] [--reset-at N] [--audio-wav <file>]

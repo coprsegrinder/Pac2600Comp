@@ -202,9 +202,9 @@ int main()
     const auto lines = controls::helpLines(now, "Test Pad");
     std::string all;
     for(const auto& l : lines) all += l.keys + " | " + l.meaning + "\n";
-    for(const char* needle : {"Up, W", "Space, Z", "F2", "F3", "F5", "F6", "Alt + Enter", "F1", "Esc", "1 / 2 / 3 / 4 / 5", "[now A]", "[now B]", "Controller", "Test Pad", "D-pad / left stick", "Options", "Share", "L1 / R1", "PS / Touchpad"})
+    for(const char* needle : {"Up, W", "Space, Z", "F2", "F3", "F5", "F6", "Alt + Enter", "F1", "Esc", "[now A]", "[now B]", "Controller", "Test Pad", "D-pad / left stick", "Options", "Share", "L1 / R1", "PS / Touchpad"})
       expect(all.find(needle) != std::string::npos, std::string("the F1 list contains: ") + needle);
-    expect(lines.size() == controls::bindings().size() + 14, "the F1 list has one line per binding, the controller line and eight pad lines, and five window keys");
+    expect(lines.size() == controls::bindings().size() + 13, "the F1 list has one line per binding, the controller line and eight pad lines, and four window keys");
     // The soft glow (F7) is named with its position
     auto glowLine = [](const std::vector<controls::HelpLine>& l) { for(const auto& x : l) if(x.keys == "F7") return x.meaning; return std::string(); };
     expect(glowLine(lines).find("[now off]") != std::string::npos, "F7 line says the glow is off by default");

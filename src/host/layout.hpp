@@ -9,6 +9,7 @@ enum class Mode {
   TvFrame,  // like Sharp but inside 90 % of the window, leaving the black border a TV's overscan gave
   GameArea, // like Fill, but of the game area only (kGameTop..kGameBottom): the always-black rows are left out
   Framed,   // the game area with a black border of kFrameMargin game pixels on every side, any scale that fits (D-006)
+  FramedSharp, // like Framed, but at the largest whole-number vertical scale that fits (the menu's Scaling: Sharp)
 };
 
 // The rows of the 160 x 228 picture that hold the game. Every frame measured has been black above and below them:

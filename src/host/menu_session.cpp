@@ -23,6 +23,7 @@ void Session::open(const controls::Input& switches, const Window& window)
   now.volume = window.volume;
   now.muted = window.muted;
   now.soundFilter = window.soundFilter;
+  now.sharp = window.sharp;
   now.keys = window.keys;
   now.pad = window.pad;
   now.padConnected = window.padConnected;

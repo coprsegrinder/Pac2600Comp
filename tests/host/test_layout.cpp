@@ -18,6 +18,12 @@ static void expect(bool ok, const std::string& what)
 
 int main()
 {
+  {   // P3: Scaling Sharp: the framed picture at a whole-number vertical scale, inside the Fill picture
+    const layout::PixelShape twelve{12, 7};
+    const auto fill = layout::pictureRect(1920, 1080, 160, 193, twelve, layout::Mode::Framed);
+    const auto sharp = layout::pictureRect(1920, 1080, 160, 193, twelve, layout::Mode::FramedSharp);
+    expect(sharp.h % 193 == 0 && sharp.h == 965 && sharp.h < fill.h && sharp.x >= fill.x, "Sharp: 5 whole screen rows per game row at 1920 x 1080, smaller than Fill");
+  }
   constexpr int pw = 160, ph = 228;  // the picture of this ROM (docs\DISPLAY.md)
   const struct { int w, h; const char* name; } windows[] = {
       {1920, 1080, "1920x1080"}, {2560, 1440, "2560x1440"}, {3840, 2160, "3840x2160"}, {3440, 1440, "3440x1440"}, {1280, 1024, "1280x1024"}};

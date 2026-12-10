@@ -60,7 +60,7 @@ struct Screen {
     SDL_GetRenderOutputSize(renderer, &windowW, &windowH);
     // The pixel shape always comes from the whole picture (Stella's); Game area only leaves out the always-black rows.
     const layout::PixelShape shape = view.shape.num > 0 ? view.shape : layout::stellaShape(Emulator::kWidth, height);
-    const bool crop = (view.mode == layout::Mode::GameArea || view.mode == layout::Mode::Framed) && layout::kGameBottom <= height;
+    const bool crop = (view.mode == layout::Mode::GameArea || view.mode == layout::Mode::Framed || view.mode == layout::Mode::FramedSharp) && layout::kGameBottom <= height;
     const int top = crop ? layout::kGameTop : 0, shownRows = crop ? layout::kGameBottom - layout::kGameTop : height;
     where = layout::pictureRect(windowW, windowH, Emulator::kWidth, shownRows, shape, view.mode);
     const SDL_FRect dst{static_cast<float>(where.x), static_cast<float>(where.y), static_cast<float>(where.w), static_cast<float>(where.h)};

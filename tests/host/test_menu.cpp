@@ -147,6 +147,12 @@ int main()
   expect(m.choice().fullscreen, "fullscreen on");
   m.press(Key::Down); m.press(Key::Right);
   expect(!m.choice().fullscreen && m.choice().windowW == 800, "a size from the list leaves fullscreen");
+  m.press(Key::Down);
+  expect(m.cursor() == Item::Scaling && !m.choice().sharp, "the scaling row follows the resolution, on Fill");
+  m.press(Key::Right);
+  expect(m.choice().sharp, "Right: Sharp");
+  m.press(Key::Enter);
+  expect(!m.choice().sharp, "Enter: Fill again");
   m.press(Key::Down);   // Background
   m.press(Key::Down); m.press(Key::Right);
   expect(m.cursor() == Item::TvType && m.choice().blackWhite, "TV type is on the Graphics options page: black and white");

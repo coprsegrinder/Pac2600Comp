@@ -124,7 +124,7 @@ const std::vector<Item>& Menu::gameItems()
 
 const std::vector<Item>& Menu::graphicsItems()
 {
-  static const std::vector<Item> all = {Item::FrameRate, Item::FrameCounter, Item::DisplayMode, Item::Resolution, Item::Background, Item::TvType, Item::Crt, Item::Hdr, Item::HdrHighlights, Item::Preview, Item::AutoPause, Item::Back};
+  static const std::vector<Item> all = {Item::FrameRate, Item::FrameCounter, Item::DisplayMode, Item::Resolution, Item::Scaling, Item::Background, Item::TvType, Item::Crt, Item::Hdr, Item::HdrHighlights, Item::Preview, Item::AutoPause, Item::Back};
   return all;
 }
 
@@ -169,7 +169,7 @@ bool Menu::pointerMove(int row)
 static bool holdsValue(Item item)
 {
   switch(item) {
-    case Item::Game: case Item::Players: case Item::LeftDifficulty: case Item::RightDifficulty: case Item::FrameRate: case Item::FrameCounter: case Item::DisplayMode: case Item::Resolution:
+    case Item::Game: case Item::Players: case Item::LeftDifficulty: case Item::RightDifficulty: case Item::FrameRate: case Item::FrameCounter: case Item::DisplayMode: case Item::Resolution: case Item::Scaling:
     case Item::Crt: case Item::Hdr: case Item::HdrHighlights: case Item::Background: case Item::TvType: case Item::Volume: case Item::Mute: case Item::OutputFilter:
     case Item::ControlDevice: case Item::RumbleMotors: case Item::LightBar: case Item::AutoPause: return true;
     default: return false;
@@ -246,6 +246,7 @@ Result Menu::press(Key key)
       choice_.fullscreen = false;
       return Result::None;
     }
+    case Item::Scaling: choice_.sharp = !choice_.sharp; return Result::None;
     case Item::Crt: choice_.crt = crt::next(choice_.crt, step); return Result::None;
     case Item::Hdr: choice_.hdr = !choice_.hdr; return Result::None;
     case Item::HdrHighlights:   // a slider in steps of 5; Left and Right stop at the ends, Enter goes round
@@ -325,6 +326,7 @@ std::vector<std::string> Menu::rows() const
         else std::snprintf(text, sizeof text, "Resolution:      < %d x %d (window) >", choice_.windowW, choice_.windowH);
         break;
       }
+      case Item::Scaling: std::snprintf(text, sizeof text, "Scaling:          < %s >", choice_.sharp ? "Sharp" : "Fill"); break;
       case Item::Crt: std::snprintf(text, sizeof text, "CRT filter:   < %s >", crt::title(choice_.crt)); break;
       case Item::Hdr: std::snprintf(text, sizeof text, "HDR:              < %s >", choice_.hdr ? "On" : "Off"); break;
       case Item::HdrHighlights: {
@@ -448,6 +450,9 @@ std::vector<std::string> Menu::explanation(int width) const
       break;
     case Item::DisplayMode:
       paragraph("A window you can resize and move, or the picture over the whole screen without a frame (Alt+Enter also switches).");
+      break;
+    case Item::Scaling:
+      paragraph("Fill draws the picture as large as fits. Sharp makes it grow in whole steps, so that every row of the game is the same height; the black border can be wider.");
       break;
     case Item::Resolution:
       paragraph("The size of the window: 20 sizes in four shapes (4:3, 16:9, 16:10, 21:9). A choice puts the game in a window of that size. In fullscreen the row shows the size of the screen.");

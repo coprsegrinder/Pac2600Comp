@@ -12,6 +12,7 @@ const char* modeName(layout::Mode m)
     case layout::Mode::TvFrame: return "TV frame";
     case layout::Mode::GameArea: return "Game area";
     case layout::Mode::Framed: return "Framed";
+    case layout::Mode::FramedSharp: return "Framed, sharp";
   }
   return "?";
 }

@@ -57,6 +57,8 @@ double playWindow(SDL_Window* window, SDL_Renderer*& renderer, const std::string
   Screen screen;
   screen.renderer = renderer;
   screen.view = view;
+  // P3: the Scaling row. A --mode on the command line (tests) other than Framed is left as it is.
+  if(screen.view.mode == layout::Mode::Framed && settings::get(options.settingsFile, "scaling") == "sharp") screen.view.mode = layout::Mode::FramedSharp;
   auto retitle = [&]() {
     const std::string title = std::string(kTitle) + " - " + fileNameOf(romPath) + " - " + modeName(screen.view.mode) + (replaying ? " - REPLAY" : "") + (options.recordFile.empty() ? "" : " - RECORDING") + (emulator.smoothAvailable() ? "" : " - REFERENCE PROGRAM, no smooth motion") + " - F1 = keys";
     SDL_SetWindowTitle(window, title.c_str());
@@ -219,7 +221,8 @@ double playWindow(SDL_Window* window, SDL_Renderer*& renderer, const std::string
     if(SDL_GetDisplayBounds(SDL_GetDisplayForWindow(window), &desk)) { deskW = desk.w; deskH = desk.h; }
     menuSession.open(keyboard.input(), menu::Session::Window{screen.backgroundKind, rate, counterOn, emulator.smoothAvailable(), screen.crt, hdrWanted, hdrPercent, screenState.hdrOn,
                                                                        volumePercent, soundMuted, soundFilter, keyboard.keys(), pads.family(), pads.count() > 0, pads.count(), padFeedback.rumble(), padFeedback.lightBar(), achievementDriver.progress(), statsDriver.totals(), autoPauseOn,
-                                                                       tracker.state.fullscreen, openW, openH, deskW, deskH});
+                                                                       tracker.state.fullscreen, openW, openH, deskW, deskH,
+                                                                       screen.view.mode == layout::Mode::FramedSharp});
     appliedW = openW; appliedH = openH;
     menuOpenedAtFrame = framesNow();
     ++menuOpens;
@@ -234,6 +237,10 @@ double playWindow(SDL_Window* window, SDL_Renderer*& renderer, const std::string
         settings::set(options.settingsFile, "background", background::settingName(c.background));
       }
       auto remember = [&](const char* key, const std::string& value) { settings::set(options.settingsFile, key, value); };   // every choice takes effect at once and is remembered
+      if(c.sharp != (screen.view.mode == layout::Mode::FramedSharp)) {   // P3
+        screen.view.mode = c.sharp ? layout::Mode::FramedSharp : layout::Mode::Framed; retitle();
+        remember("scaling", c.sharp ? "sharp" : "fill");
+      }
       if(c.fullscreen != tracker.state.fullscreen) setFullscreen(window, tracker, c.fullscreen);   // P2: Display mode (saved with the window state when the program closes)
       if(c.windowW != appliedW || c.windowH != appliedH) {   // P2: a size from the Resolution row
         appliedW = c.windowW; appliedH = c.windowH;
@@ -346,11 +353,6 @@ double playWindow(SDL_Window* window, SDL_Renderer*& renderer, const std::string
       if(menuKey(e, running)) continue;
       if(menuMouse(e, running)) continue;
       if(e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat) {
-        if(e.key.key == SDLK_1) { screen.view.mode = layout::Mode::Sharp; retitle(); }
-        if(e.key.key == SDLK_2) { screen.view.mode = layout::Mode::Fill; retitle(); }
-        if(e.key.key == SDLK_3) { screen.view.mode = layout::Mode::TvFrame; retitle(); }
-        if(e.key.key == SDLK_4) { screen.view.mode = layout::Mode::GameArea; retitle(); }
-        if(e.key.key == SDLK_5) { screen.view.mode = layout::Mode::Framed; retitle(); }
         if(e.key.scancode == SDL_SCANCODE_F7) { softBlend = !softBlend.load(); settings::set(options.settingsFile, "soft_glow", softBlend.load() ? "on" : "off"); }
       }
       if(e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat && e.key.scancode == SDL_SCANCODE_F1) helpOn = !helpOn;

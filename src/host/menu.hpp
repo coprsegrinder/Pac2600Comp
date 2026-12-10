@@ -19,7 +19,7 @@ namespace menu {
 enum class Key { Up, Down, Left, Right, Enter, Escape };
 enum class Item { Resume, NewGame, GameOptions, Graphics, Quit,  // the main page
                   Game, Players, LeftDifficulty, RightDifficulty,  // the "Game options" page (Stage I8)
-                  FrameRate, FrameCounter, DisplayMode, Resolution,                 // and its next two rows (Stage I9.5)
+                  FrameRate, FrameCounter, DisplayMode, Resolution, Scaling,                 // and its next two rows (Stage I9.5)
                   Crt, Hdr, HdrHighlights,                 // on the "Graphics options" page, after the TV type (Stages I11 and I10)
                   Background, TvType, Preview,                     // the "Graphics options" page (Stage I7; the TV type moved there in I8)
                   SoundOptions, Volume, Mute, OutputFilter,        // the "Sound options" page (Stage I12): a row on the main page, then a slider, a mute button and the output filter (S3)
@@ -47,6 +47,7 @@ struct Choice {
   bool fullscreen = false;                                 // Display mode: borderless fullscreen (true) or a window (P2); takes effect at once
   int windowW = 0, windowH = 0;                            // the size of the window (Resolution row); a size from the list makes the window that size
   int desktopW = 0, desktopH = 0;                          // the size of the screen, shown on the Resolution row in fullscreen
+  bool sharp = false;                                      // Scaling: Sharp (whole-number steps) or Fill (as large as fits, the default) (P3)
   bool frameCounter = false;                               // a small counter of the pictures a second in the corner of the window; takes effect at once
   crt::Filter crt = crt::Filter::Off;                      // the CRT filter the picture goes through (Stage I11, D-017); takes effect at once
   bool hdr = true;                                         // HDR output when Windows is in HDR mode (Stage I10); on unless the owner turns it off
