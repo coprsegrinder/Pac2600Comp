@@ -30,6 +30,7 @@ class Session {
     bool hdrWindows = false;
     int volume = 100;       // Stage I12
     bool muted = false;
+    int soundFilter = 0;    // S3
     controls::KeyTable keys = controls::defaultKeys();   // C3
     controls::PadFamily pad = controls::PadFamily::PlayStation;   // Stage I14
     bool padConnected = false;

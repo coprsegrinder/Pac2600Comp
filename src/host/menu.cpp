@@ -112,7 +112,7 @@ const std::vector<Item>& Menu::statItems()
 
 const std::vector<Item>& Menu::soundItems()
 {
-  static const std::vector<Item> all = {Item::Volume, Item::Mute, Item::Back};
+  static const std::vector<Item> all = {Item::Volume, Item::Mute, Item::OutputFilter, Item::Back};
   return all;
 }
 
@@ -170,7 +170,7 @@ static bool holdsValue(Item item)
 {
   switch(item) {
     case Item::Game: case Item::Players: case Item::LeftDifficulty: case Item::RightDifficulty: case Item::FrameRate: case Item::FrameCounter: case Item::DisplayMode: case Item::Resolution:
-    case Item::Crt: case Item::Hdr: case Item::HdrHighlights: case Item::Background: case Item::TvType: case Item::Volume: case Item::Mute:
+    case Item::Crt: case Item::Hdr: case Item::HdrHighlights: case Item::Background: case Item::TvType: case Item::Volume: case Item::Mute: case Item::OutputFilter:
     case Item::ControlDevice: case Item::RumbleMotors: case Item::LightBar: case Item::AutoPause: return true;
     default: return false;
   }
@@ -225,6 +225,7 @@ Result Menu::press(Key key)
       else choice_.volume = std::clamp(choice_.volume + 5 * step, 0, 100);
       return Result::None;
     case Item::Mute: choice_.muted = !choice_.muted; return Result::None;
+    case Item::OutputFilter: choice_.soundFilter = (choice_.soundFilter + (step < 0 ? 2 : 1)) % 3; return Result::None;
     case Item::Back: if(key == Key::Enter) { if(page_ == Page::Keys) { page_ = Page::Controls; cursor_ = 1; note_.clear(); } else leaveSubPage(); } return Result::None;
     case Item::Background: choice_.background = background::next(choice_.background, step); return Result::None;
     case Item::Preview: if(key == Key::Enter) previewing_ = true; return Result::None;
@@ -341,6 +342,7 @@ std::vector<std::string> Menu::rows() const
         break;
       }
       case Item::Mute: std::snprintf(text, sizeof text, "Mute: < %s >", choice_.muted ? "On" : "Off"); break;
+      case Item::OutputFilter: std::snprintf(text, sizeof text, "Output filter: < %s >", choice_.soundFilter == 1 ? "Soft" : choice_.soundFilter == 2 ? "Warm" : "Off"); break;
       case Item::SoundOptions: std::snprintf(text, sizeof text, "Sound"); break;
       case Item::ControlOptions: std::snprintf(text, sizeof text, "Controls"); break;
       case Item::ControlDevice: std::snprintf(text, sizeof text, "Device:   < %s >", view_ == 0 ? "Keyboard" : view_ == 1 ? "Xbox pad" : "PlayStation pad"); break;
@@ -479,6 +481,7 @@ std::vector<std::string> Menu::explanation(int width) const
       break;
     case Item::Volume:
     case Item::Mute:
+    case Item::OutputFilter:
     case Item::SoundOptions:
       appendSoundText(out, width, cursor());
       break;

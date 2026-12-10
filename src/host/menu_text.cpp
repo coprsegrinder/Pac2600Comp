@@ -95,10 +95,13 @@ void appendHdrText(std::vector<std::string>& out, int width, bool windowsHdr, bo
 // The explanation of the rows of the Sound options page (Stage I12). Only the loudness of the played sound changes, never the sound the game makes.
 void appendSoundText(std::vector<std::string>& out, int width, Item item)
 {
-  const char* text = "How loud the game is, and a mute button. Enter opens the page.";
+  const char* text = "How loud the game is, a mute button and an output filter. Enter opens the page.";
   if(item == Item::Volume)
     text = "How loud the game's sound is played, from 0 to 100. 100 is the sound exactly as the game makes it; lower values only make it quieter, so the pitch, "
            "the pace and the game itself never change. Left and Right change it by 5. It takes effect at once and is remembered.";
+  else if(item == Item::OutputFilter)
+    text = "Off plays the sound as the game makes it. Soft takes the hard edge off the high notes. Warm sounds like a small television speaker: less treble and "
+           "less deep bass. It takes effect at once and is remembered.";
   else if(item == Item::Mute)
     text = "On plays no sound at all. The volume keeps its place, so turning Mute off brings the sound back at the same loudness. The game keeps running at "
            "its usual speed. It takes effect at once and is remembered.";

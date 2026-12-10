@@ -190,7 +190,7 @@ int main()
   m.press(Key::Down);
   expect(m.cursor() == Item::SoundOptions && m.press(Key::Right) == Result::None && m.page() == Page::Main, "Sound options follows Graphics options; Right does not open it (Stage I12)");
   expect(m.press(Key::Enter) == Result::None && m.page() == Page::Sound && m.cursor() == Item::Volume, "Enter opens the Sound options page on the volume");
-  expect(m.rows().size() == 3 && Menu::soundItems().size() == 3, "the page has only the volume, the mute button and Back");
+  expect(m.rows().size() == 4 && Menu::soundItems().size() == 4, "the page has the volume, the mute button, the output filter and Back");
   expect(m.choice().volume == 100 && !m.choice().muted, "the volume starts at 100 and the sound is not muted");
   m.press(Key::Right);
   expect(m.choice().volume == 100, "the slider stops at 100");
@@ -215,6 +215,16 @@ int main()
   expect(muteRow, "the row shows Mute On");
   m.press(Key::Left);
   expect(!m.choice().muted, "Left unmutes");
+  m.press(Key::Down);
+  expect(m.cursor() == Item::OutputFilter && m.choice().soundFilter == 0, "the output filter follows, Off at the start");
+  m.press(Key::Right);
+  expect(m.choice().soundFilter == 1, "Right: Soft");
+  m.press(Key::Enter);
+  expect(m.choice().soundFilter == 2, "Enter: Warm");
+  m.press(Key::Right);
+  expect(m.choice().soundFilter == 0, "and round to Off");
+  m.press(Key::Left);
+  expect(m.choice().soundFilter == 2, "Left goes the other way");
   m.press(Key::Down);
   expect(m.cursor() == Item::Back && m.press(Key::Enter) == Result::None && m.page() == Page::Main && m.cursor() == Item::SoundOptions, "Back returns to the main page, on Sound options");
   m.press(Key::Down);
@@ -302,7 +312,7 @@ int main()
     menu::Choice changed = start;
     changed.game = 6; changed.twoPlayers = true; changed.leftA = true; changed.rightA = true; changed.blackWhite = true;
     changed.background = background::next(background::Kind::Black, 1); changed.frameRate = framerate::Rate::Fps144; changed.frameCounter = true;
-    changed.crt = crt::next(crt::Filter::Off, 1); changed.hdr = false; changed.hdrStrength = 80; changed.volume = 35; changed.muted = true;
+    changed.crt = crt::next(crt::Filter::Off, 1); changed.hdr = false; changed.hdrStrength = 80; changed.volume = 35; changed.muted = true; changed.soundFilter = 2;
     controls::bindKey(changed.keys, controls::Action::Fire, 1, SDL_SCANCODE_X); changed.rumble = feedback::Rumble::Light; changed.lightBar = false; changed.autoPause = true;
     changed.padConnected = true; changed.hdrWindows = true; changed.progress.unlocked = 1; changed.totals.games = 3;
     Menu r;
@@ -322,7 +332,7 @@ int main()
     const Choice& c = r.choice();
     expect(c.game == 1 && !c.twoPlayers && !c.leftA && !c.rightA && !c.blackWhite, "the game, the players and the switches are back");
     expect(c.background == background::Kind::Black && c.frameRate == framerate::Rate::Fps60 && !c.frameCounter && c.crt == crt::Filter::Off, "the picture choices are back");
-    expect(c.hdr && c.hdrStrength == 50 && c.volume == 100 && !c.muted && c.keys[4][1] == SDL_SCANCODE_X && c.rumble == feedback::Rumble::Heavy && c.lightBar && !c.autoPause, "HDR, sound and controls are back (the keys are kept)");
+    expect(c.hdr && c.hdrStrength == 50 && c.volume == 100 && !c.muted && c.soundFilter == 0 && c.keys[4][1] == SDL_SCANCODE_X && c.rumble == feedback::Rumble::Heavy && c.lightBar && !c.autoPause, "HDR, sound and controls are back (the keys are kept)");
     expect(c.padConnected && c.hdrWindows && c.progress.has(0) && c.totals.games == 3, "what the menu only shows is kept");
     expect(r.rows()[static_cast<std::size_t>(r.cursorIndex())].find("Restore defaults") != std::string::npos, "the row is ready to be asked again");
     changed.smoothAvailable = false; changed.frameRate = framerate::Rate::Fps60;

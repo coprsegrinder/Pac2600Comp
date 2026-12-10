@@ -14,6 +14,7 @@ The Git tag of a published release is `vX.Y.Z` (for example `v1.0.0`). Three old
 
 ## [Unreleased]
 
+- **Output filter (Sound options):** Off (standard), Soft or Warm, remembered between runs, as in the other Pac-Man ports.
 - **An achievement earned is more than a notice (G7):** a short four-note chime (volume and mute apply), one pulse on the pad (rumble) and 1.5 seconds of gold on the light bar (light bar), as in the other Pac-Man ports.
 
 - The long explanations under the menu rows are gone (Game, Graphics, Sound and the other choosing pages show only the rows and the keys line); the box is as high and as wide as its rows need. The Controls and Change bindings pages still show the bindings, and the Achievements and Statistics pages the text of the marked entry.

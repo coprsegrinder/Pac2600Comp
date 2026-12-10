@@ -9,6 +9,7 @@
 #include <string>
 
 #include "../../src/host/chime.hpp"
+#include "../../src/host/outfilter.hpp"
 #include "../../src/host/pad_feedback.hpp"
 #include "../../src/host/trace.hpp"
 
@@ -222,6 +223,21 @@ int main(int argc, char** argv)
     int peak = 0;
     for(const std::int16_t v : sound) peak = std::max(peak, std::abs(static_cast<int>(v)));
     expect(!chime.sounding() && peak > 12000 && peak < 20000 && sound[200] == sound[201], "the chime: heard on both sides, loud but under full scale, 0.44 s");
+  }
+
+  {   // S3: the output filter at the 2600's sample rate. Level of a tone through each mode, relative to the tone as made
+    auto level = [](int mode, double hz) {
+      outfilter::Filter f(31440);
+      std::vector<std::int16_t> s(31440);
+      for(std::size_t i = 0; i < s.size(); ++i) s[i] = static_cast<std::int16_t>(10000 * std::sin(6.283185307179586 * hz * static_cast<double>(i) / 31440));
+      f.process(s.data(), s.size(), mode);
+      double sum = 0;
+      for(std::size_t i = 3144; i < s.size(); ++i) sum += static_cast<double>(s[i]) * s[i];
+      return std::sqrt(sum / static_cast<double>(s.size() - 3144)) / (10000 / std::sqrt(2.0));
+    };
+    expect(std::fabs(level(outfilter::kOff, 12000) - 1) < 0.01 && std::fabs(level(outfilter::kOff, 60) - 1) < 0.01, "filter Off: untouched");
+    expect(level(outfilter::kSoft, 1000) > 0.98 && level(outfilter::kSoft, 60) > 0.98 && level(outfilter::kSoft, 12000) < 0.45, "filter Soft: keeps the middle, takes the top");
+    expect(level(outfilter::kWarm, 1000) > 0.95 && level(outfilter::kWarm, 60) < 0.25 && level(outfilter::kWarm, 12000) < 0.2, "filter Warm: takes more of the top and the deep bass");
   }
 
   std::printf("%s (%d checks, %d failures)\n", failures == 0 ? "ALL TESTS PASSED" : "SOME TESTS FAILED", checks, failures);

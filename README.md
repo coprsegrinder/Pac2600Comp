@@ -90,7 +90,7 @@ The pad layouts are shown in the game too (F1, and the menu's Control options). 
 
 ## The menu (Esc)
 
-Resume; New game (asks first, then switches the console off and on and shows the attract screen with the game you chose in Game options; press F3 to play it); **Game options** (game 1 to 8, one or two players, the two difficulty switches); **Graphics options** (frame rate, frame counter, display mode, resolution (the same 20 window sizes as the other ports), background, TV type, CRT filter, HDR); **Sound options** (volume, mute); **Control options** (change keys, vibration, light bar, swap pads); **Achievements** (the 14 of the RetroAchievements set, worked out offline); **Statistics** (games, time, high score and more, kept between runs); Quit. Each row explains itself in the menu.
+Resume; New game (asks first, then switches the console off and on and shows the attract screen with the game you chose in Game options; press F3 to play it); **Game options** (game 1 to 8, one or two players, the two difficulty switches); **Graphics options** (frame rate, frame counter, display mode, resolution (the same 20 window sizes as the other ports), background, TV type, CRT filter, HDR); **Sound options** (volume, mute, output filter: Off, the sound as the game makes it; Soft, less hard-edged high notes; Warm, like a small TV speaker); **Control options** (change keys, vibration, light bar, swap pads); **Achievements** (the 14 of the RetroAchievements set, worked out offline); **Statistics** (games, time, high score and more, kept between runs); Quit. Each row explains itself in the menu.
 
 ## Recording a game
 

@@ -50,6 +50,9 @@ double playWindow(SDL_Window* window, SDL_Renderer*& renderer, const std::string
   const std::string volumeSetting = settings::get(options.settingsFile, "volume");
   int volumePercent = volumeSetting.empty() ? 100 : std::clamp(std::atoi(volumeSetting.c_str()), 0, 100);
   bool soundMuted = settings::get(options.settingsFile, "sound_muted") == "on";
+  const std::string filterWord = settings::get(options.settingsFile, "sound_filter");   // S3
+  int soundFilter = filterWord == "soft" ? 1 : filterWord == "warm" ? 2 : 0;
+  audio.setFilter(soundFilter);
   audio.setVolume(volumePercent, soundMuted);
   Screen screen;
   screen.renderer = renderer;
@@ -215,7 +218,7 @@ double playWindow(SDL_Window* window, SDL_Renderer*& renderer, const std::string
     SDL_Rect desk{};
     if(SDL_GetDisplayBounds(SDL_GetDisplayForWindow(window), &desk)) { deskW = desk.w; deskH = desk.h; }
     menuSession.open(keyboard.input(), menu::Session::Window{screen.backgroundKind, rate, counterOn, emulator.smoothAvailable(), screen.crt, hdrWanted, hdrPercent, screenState.hdrOn,
-                                                                       volumePercent, soundMuted, keyboard.keys(), pads.family(), pads.count() > 0, pads.count(), padFeedback.rumble(), padFeedback.lightBar(), achievementDriver.progress(), statsDriver.totals(), autoPauseOn,
+                                                                       volumePercent, soundMuted, soundFilter, keyboard.keys(), pads.family(), pads.count() > 0, pads.count(), padFeedback.rumble(), padFeedback.lightBar(), achievementDriver.progress(), statsDriver.totals(), autoPauseOn,
                                                                        tracker.state.fullscreen, openW, openH, deskW, deskH});
     appliedW = openW; appliedH = openH;
     menuOpenedAtFrame = framesNow();
@@ -247,6 +250,10 @@ double playWindow(SDL_Window* window, SDL_Renderer*& renderer, const std::string
         keyboard.setKeys(c.keys);
         for(int a = 0; a < 10; ++a)
           for(int slot = 0; slot < 2; ++slot) remember(controls::keySettingName(static_cast<controls::Action>(a), slot).c_str(), controls::keyName(c.keys[static_cast<std::size_t>(a)][static_cast<std::size_t>(slot)]));
+      }
+      if(c.soundFilter != soundFilter) {   // S3
+        soundFilter = c.soundFilter; audio.setFilter(soundFilter);
+        remember("sound_filter", soundFilter == 1 ? "soft" : soundFilter == 2 ? "warm" : "off");
       }
       if(c.volume != volumePercent || c.muted != soundMuted) {
         volumePercent = c.volume; soundMuted = c.muted; audio.setVolume(volumePercent, soundMuted);
@@ -445,7 +452,7 @@ double playWindow(SDL_Window* window, SDL_Renderer*& renderer, const std::string
         << "\npresents=" << presents << "\npresents_per_second=" << static_cast<double>(presents) / elapsed
         << "\nhdr_pipeline=" << (hdrPipeline ? "yes" : "no") << "\nwindows_hdr_on=" << (screenStateOf(window).hdrOn ? "yes" : "no")
         << "\nwindows_hdr_headroom=" << screenStateOf(window).headroom << "\nhdr_wanted=" << (hdrWanted ? "yes" : "no") << "\nhdr_highlights_percent=" << hdrPercent
-        << "\nvolume_percent=" << volumePercent << "\nsound_muted=" << (soundMuted ? "yes" : "no")
+        << "\nvolume_percent=" << volumePercent << "\nsound_muted=" << (soundMuted ? "yes" : "no") << "\nsound_filter=" << soundFilter
         << "\nframe_rate=" << framerate::settingName(rate) << "\npictures_shown=" << picturesShown << "\npictures_per_second=" << static_cast<double>(picturesShown) / elapsed
         << "\ngame_frames=" << sharedFrame << "\ngame_frames_per_second=" << static_cast<double>(sharedFrame) / elapsed
         << "\nrefreshes_per_game_frame_1=" << refreshHistogram[0] << "\nrefreshes_per_game_frame_2=" << refreshHistogram[1]

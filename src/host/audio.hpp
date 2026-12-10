@@ -8,6 +8,7 @@
 #include <string>
 
 #include "chime.hpp"
+#include "outfilter.hpp"
 
 struct SDL_AudioStream;
 
@@ -48,6 +49,9 @@ public:
   // G7: an achievement was earned: the chime is added to the sound pushed from now on (volume and mute apply). Callable from any thread.
   void chime() { chimeDue_ = true; }
 
+  // S3: the Sound page's Output filter (outfilter::Mode). It works on the game's sound; the chime is added after it. Callable from any thread.
+  void setFilter(int mode) { filterMode_ = mode; }
+
   // How much sound is waiting to be played, and how much there should be (Stage D9 runs a game frame whenever it is less).
   int queuedPairs() const { return queuedFrames(); }
   int targetPairs() const { return targetFrames_; }
@@ -73,6 +77,8 @@ private:
   std::atomic<bool> userMuted_{false};
   std::atomic<bool> chimeDue_{false};
   Chime chime_;
+  std::atomic<int> filterMode_{0};
+  outfilter::Filter filterLeft_, filterRight_;
   std::atomic<long long> underruns_{0};
   std::atomic<long long> shortfall_{0};
   long long underrunsHandled_ = 0;

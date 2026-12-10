@@ -22,7 +22,7 @@ enum class Item { Resume, NewGame, GameOptions, Graphics, Quit,  // the main pag
                   FrameRate, FrameCounter, DisplayMode, Resolution,                 // and its next two rows (Stage I9.5)
                   Crt, Hdr, HdrHighlights,                 // on the "Graphics options" page, after the TV type (Stages I11 and I10)
                   Background, TvType, Preview,                     // the "Graphics options" page (Stage I7; the TV type moved there in I8)
-                  SoundOptions, Volume, Mute,                      // the "Sound options" page (Stage I12): a row on the main page, then a slider and a mute button
+                  SoundOptions, Volume, Mute, OutputFilter,        // the "Sound options" page (Stage I12): a row on the main page, then a slider, a mute button and the output filter (S3)
                   ControlOptions, ControlDevice, KeyboardKeys, KeyRow, ResetKeys, RumbleMotors, LightBar, SwapPads, AutoPause,                    // the "Control options" page (Stage I13): a row on the main page, then the choice of keys
                   Achievements, Achievement,                       // the "Achievements" page (Stage I20): a row on the main page, then a row for each achievement
                   Statistics, Stat,                                // the "Statistics" page (Stage I21): a row on the main page, then a read-only row for each total
@@ -55,6 +55,7 @@ struct Choice {
   bool smoothAvailable = true;                             // false in the reference program, which has no smooth motion: the rates above 60 are skipped
   int volume = 100;                                        // how loud the sound is played, 0 to 100 (Stage I12); 100 is the sound exactly as the game makes it
   bool muted = false;                                      // no sound is played; the volume keeps its place
+  int soundFilter = 0;                                     // Output filter: 0 off, 1 soft, 2 warm (S3)
   controls::KeyTable keys = controls::defaultKeys();       // which keys do what (C3), two for each action; takes effect at once; Restore Defaults leaves them
   controls::PadFamily pad = controls::PadFamily::PlayStation;   // the pad whose buttons the Control options page lists (Stage I14); a DualShock 4 when none is connected
   bool padConnected = false;                               // for the explanation only
